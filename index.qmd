@@ -1,0 +1,1726 @@
+---
+title: "Helka_Capstone_Psychometric_Modeling"
+author: "Katelyn Helka"
+date: today
+
+format:
+  html:
+    toc: true
+    code-fold: true
+    code-summary: "Show code"
+    df-print: paged
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: Loading the Data Set and Libraries Needed to Clean the Data
+
+shed_raw <- read.csv("public2025.csv")
+
+library(tidyverse)
+library(janitor)
+
+n <- nrow(shed_raw)
+
+```
+
+```{r}
+#| label: Cleaning the Data Set and Selecting Variables of Interest 
+#| include: False
+# *Please Note:* Not all variables will be used in this analysis but they are the variables I'm interested in for my research as a whole and so I will include them in the cleaned script. 
+
+
+shed_raw_clean <- clean_names(shed_raw)
+
+shed_selected <- shed_raw_clean |>
+  select(
+#Financial Well-Being (CFPB short form - NEED SOURCE?)
+    b0_a, b0_b, b0_c, b1_a, b1_b,
+
+# Fraud & Scams
+    bk1,                                          # has checking/savings/MMA
+    bk2_a, bk2_b, bk2_c, bk2_d, bk2_e, bk2_f,     # alternative financial service use (past 12mo)
+    bk47_a, bk47_b,                               # experienced credit card fraud / other fraud
+    bk48,                                         # did you lose money to fraud (incl. "don't know")
+    bk49a, bk49b,                               # $ lost / $ recovered
+    bk53_a, bk53_b, bk53_c, bk53_d, bk53_e, bk53_f, bk53_g, bk53_h, bk53_i, bk53_j,  # payment method involved
+    bk54_a, bk54_b, bk54_c, bk54_d, bk54_e, bk54_f,   # P2P service involved
+    bk55,                                         # contacted bank/financial co. for help
+    bk56_a, bk56_b, bk56_c,                       # bank actions taken (freeze/close/switch)
+    bk57_a, bk57_b, bk57_c,                       # notified police / credit bureau / govt agency
+    bk50,                                         # time spent recovering from fraud
+
+    # Credit
+    a6,                                           # confidence would be approved if applied today
+    a0,                                           # applied for any credit, past 12mo
+    a7_a, a7_b, a7_c, a7_d, a7_e, a7_f,           # type of credit applied for
+    a0b,                                          # desired credit but chose not to apply
+    a1_a, a1_b, a1_c,                             # turned down / approved for less / put off applying
+    a8_a, a8_b, a8_c, a8_d, a8_e, a8_f,           # turned down/offered less, by credit type
+    a2,                                           # didn't apply because feared denial
+    ppfs1482,                                     # self-assessed credit score band (incl. "don't know")
+
+    # Investments and Savings
+    dc4,                                          # comfort managing own investments
+    fl0,                                          # risk tolerance (0-10)
+    i0_a, i0_b, i0_c, i0_d, i0_e, i0_f,           # income sources (wages/interest/SS/SSI/unemp/pension)
+    i40,                                          # total household income, 15-category
+    i20,                                          # monthly spending vs. income
+    i21_a, i21_b,                                 # income / spending change vs. 1 year ago
+    ef1, ef2, ef7, ef7a,                          # emergency fund measures
+    ppfs1460, ppfs1461, ppfs1462, ppfs1463, ppfs1613, ppfs1464,  # investment decision style
+    ppfs0549, ppfs1493,                           # has retirement account / HSA
+    ppfs2342, ppfs2309, ppfs2340, ppfs2343, ppfs2344, ppfs2345,  # investment account types held
+    ppfsasset,                                    # total household savings/investable assets (banded)
+    ppfs0001,                                     # who makes household financial decisions
+
+  # Demographics (controls)
+    ppagecat, ppagect4, ppeduc5, ppeducat, ppemploy, ppethm,
+    ppgender, pphhsize, pphouse4, ppinc7, ppmarit5, pppa1634,
+    pppa_lgb, ppracem
+  )
+```
+
+```{r}
+#| label: variable names
+
+shed_clean <- shed_selected %>%
+  rename(
+    # Financial Well-Being (CFPB 5-item short form)
+    wb_1 = b0_a, wb_2 = b0_b, wb_3 = b0_c, wb_4 = b1_a, wb_5 = b1_b,
+
+    # Fraud & Scams
+    has_bank_account      = bk1,
+    altfin_money_order    = bk2_a,
+    altfin_check_nonbank  = bk2_b,
+    altfin_payday_loan    = bk2_c,
+    altfin_pawn_title_loan = bk2_d,
+    altfin_tax_refund_adv = bk2_e,
+    altfin_overdraft      = bk2_f,
+    fraud_cc_experienced     = bk47_a,
+    fraud_other_experienced  = bk47_b,
+    fraud_lost_money         = bk48,
+    fraud_amount_lost        = bk49a,
+    fraud_amount_recovered   = bk49b,
+    fraud_pay_debit       = bk53_a, fraud_pay_crypto = bk53_b,
+    fraud_pay_zelle_etc   = bk53_c, fraud_pay_wire_service = bk53_d,
+    fraud_pay_bank_wire   = bk53_e, fraud_pay_giftcard = bk53_f,
+    fraud_pay_check       = bk53_g, fraud_pay_cashier_check = bk53_h,
+    fraud_pay_cash        = bk53_i, fraud_pay_other = bk53_j,
+    fraud_p2p_zelle   = bk54_a, fraud_p2p_paypal = bk54_b,
+    fraud_p2p_venmo   = bk54_c, fraud_p2p_cashapp = bk54_d,
+    fraud_p2p_applecash = bk54_e, fraud_p2p_other = bk54_f,
+    fraud_contacted_bank  = bk55,
+    fraud_bank_froze_acct   = bk56_a,
+    fraud_bank_closed_acct  = bk56_b,
+    fraud_bank_switched     = bk56_c,
+    fraud_notified_police        = bk57_a,
+    fraud_notified_credit_bureau = bk57_b,
+    fraud_notified_gov_agency    = bk57_c,
+    fraud_time_spent_recovering  = bk50,
+
+    # Credit
+    credit_approval_confidence = a6,
+    credit_applied             = a0,
+    credit_apply_cc       = a7_a, credit_apply_auto = a7_b,
+    credit_apply_studentloan = a7_c, credit_apply_mortgage = a7_d,
+    credit_apply_heloc    = a7_e, credit_apply_other = a7_f,
+    credit_desired_no_apply = a0b,
+    credit_turned_down         = a1_a,
+    credit_approved_less       = a1_b,
+    credit_discouraged_apply   = a1_c,
+    credit_turndown_cc       = a8_a, credit_turndown_auto = a8_b,
+    credit_turndown_studentloan = a8_c, credit_turndown_mortgage = a8_d,
+    credit_turndown_heloc    = a8_e, credit_turndown_other = a8_f,
+    credit_no_apply_feared_denial = a2,
+    credit_score = ppfs1482,
+
+    # Investments and Savings
+    invest_mgmt_comfort   = dc4,
+    risk_tolerance        = fl0,
+    income_src_wages = i0_a, income_src_interest_div = i0_b,
+    income_src_socsec = i0_c, income_src_ssi_tanf = i0_d,
+    income_src_unemployment = i0_e, income_src_pension = i0_f,
+    income_15cat          = i40,
+    spending_vs_income     = i20,
+    income_change_yoy      = i21_a,
+    spending_change_yoy    = i21_b,
+    emerg_fund_set_aside   = ef1,
+    emerg_fund_cover_3mo   = ef2,
+    emerg_max_expense_savings     = ef7,
+    emerg_max_expense_savings_alt = ef7a,
+    invest_style_ownresearch   = ppfs1460,
+    invest_style_brokerage_fee = ppfs1461,
+    invest_style_broker_comm   = ppfs1462,
+    invest_style_planner       = ppfs1463,
+    invest_style_robo          = ppfs1613,
+    invest_style_other         = ppfs1464,
+    has_retirement_account = ppfs0549,
+    has_hsa                = ppfs1493,
+    has_brokerage_account  = ppfs2342,
+    has_employer_pension   = ppfs2309,
+    has_529                = ppfs2340,
+    has_outside_investments = ppfs2343,
+    has_crypto_exchange_acct = ppfs2344,   
+    has_other_investment_acct = ppfs2345,
+    total_investable_assets = ppfsasset,
+    financial_decision_maker = ppfs0001,
+
+    # Demographics
+    age_cat      = ppagecat,
+    age_cat4     = ppagect4,
+    educ5        = ppeduc5,
+    educ_cat     = ppeducat,
+    employ       = ppemploy,
+    ethnicity    = ppethm,
+    gender       = ppgender,
+    hh_size      = pphhsize,
+    house_type   = pphouse4,
+    income       = ppinc7,
+    marital      = ppmarit5,
+    sex_at_birth = pppa1634,
+    sexual_orientation = pppa_lgb,
+    race_census  = ppracem
+  )
+
+```
+
+```{r}
+#| label: Output labels
+#*Please note:* Most NAs in this dataset are structural skip logic (e.g., bk53-57 only asked of the ~1,093 who experienced fraud in bk47). Therefore, those will be NA for "not applicable," not "missing data."
+
+# ORDINAL / LIKERT ITEMS
+
+shed_clean <- shed_clean |>
+  mutate(
+    # Financial Well-being abbreviated scale (Consumer Financial Protection Bureau [CFPB], 2015)
+across(wb_1:wb_3, ~ factor(
+      str_trim(.),
+      levels = c("Completely", "Very well", "Somewhat", "Very little", "Not at all"),
+      ordered = TRUE
+    )),
+across(wb_4:wb_5, ~ factor(
+      str_trim(.),
+      levels = c("Always", "Often", "Sometimes", "Rarely", "Never"),
+      ordered = TRUE
+    )),
+
+    # Credit approval confidence
+    credit_approval_confidence = factor(
+      str_trim(credit_approval_confidence),
+      levels = c("Very confident", "Somewhat confident", "Not confident"),
+      ordered = TRUE
+    ),
+
+    # Credit score 
+    credit_score = factor(
+      str_trim(credit_score),
+      levels = c("Very poor", "Poor", "Fair", "Good", "Excellent"),
+      ordered = TRUE
+    ),  
+
+    # Fraud: amount of time spent recovering
+    fraud_time_spent_recovering = factor(
+      str_trim(fraud_time_spent_recovering),
+      levels = c("Less than 1 hour", "1 to 9 hours", "10 to 39 hours",
+                 "40 to 79 hours", "80 hours or more"),
+      ordered = TRUE
+    ),
+
+    # Investment comfort
+    invest_mgmt_comfort = factor(
+      str_trim(invest_mgmt_comfort),
+      levels = c("Very comfortable", "Mostly comfortable",
+                 "Slightly comfortable", "Not comfortable"),
+      ordered = TRUE
+    ),
+
+    # Spending vs. income / YoY change items
+    spending_vs_income = factor(
+      str_trim(spending_vs_income),
+      levels = c("Less than your income", "The same as your income", "More than your income"),
+      ordered = TRUE
+    ),
+    income_change_yoy = factor(
+      str_trim(income_change_yoy),
+      levels = c("Decreased", "About the same", "Increased"),
+      ordered = TRUE
+    ),
+    spending_change_yoy = factor(
+      str_trim(spending_change_yoy),
+      levels = c("Decreased", "About the same", "Increased"),
+      ordered = TRUE
+    ),
+
+    # Emergency fund dollar bands
+    emerg_max_expense_savings = factor(
+      str_trim(emerg_max_expense_savings),
+      levels = c("Under $100", "$100 to $499", "$500 to $999",
+                 "$1,000 to $1,999", "$2,000 or more"),
+      ordered = TRUE
+    ),
+    emerg_max_expense_savings_alt = factor(
+      str_trim(emerg_max_expense_savings_alt),
+      levels = c("Under $100", "$100 to $499", "$500 to $999",
+                 "$1,000 to $1,999", "$2,000 to $4,999", "$5,000 or more"),
+      ordered = TRUE
+    ),
+
+    # Total investable assets
+    total_investable_assets = factor(
+      str_trim(total_investable_assets),
+      levels = c("Under $25,000", "$25,000 - $49,999", "$50,000 - $99,999",
+                 "$100,000 - $249,999", "$250,000 - $499,999",
+                 "$500,000 - $999,999", "$1,000,000 - $1,999,999",
+                 "$2,000,000 or more"),
+      ordered = TRUE
+    ),
+
+    # Household income
+    income = factor(
+      str_trim(income),
+      levels = c("Less than $10,000", "$10,000 to $24,999",
+                 "$25,000 to $49,999", "$50,000 to $74,999",
+                 "$75,000 to $99,999", "$100,000 to $149,999",
+                 "$150,000 or more"),
+      ordered = TRUE
+    ),
+
+    # Age categories
+    age_cat = factor(
+      str_trim(age_cat),
+      levels = c("18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"),
+      ordered = TRUE
+    ),
+    age_cat4 = factor(
+      str_trim(age_cat4),
+      levels = c("18-29", "30-44", "45-59", "60+"),
+      ordered = TRUE
+    ),
+
+    # Risk tolerance
+    risk_tolerance = as.numeric(str_extract(risk_tolerance, "^[0-9]+"))
+  )
+
+
+# NOMINAL (unordered) CATEGORICAL ITEMS
+
+shed_clean <- shed_clean %>%
+  mutate(
+    gender = factor(str_trim(gender), levels = c("Male", "Female")),
+    
+    sex_at_birth = factor(str_trim(sex_at_birth), levels = c("Male", "Female")),
+
+    educ_cat = factor(str_trim(educ_cat),
+                       levels = c("No high school diploma or GED", "High school graduate (high school diploma or the equivalent GED)", "Some college or Associate's degree", "Bachelor's degree or higher")),
+
+    educ5 = factor(str_trim(educ5),
+                    levels = c("No high school diploma or GED",
+                               "High school graduate (high school diploma or the equivalent GED)",
+                               "Some college or Associate's degree",
+                               "Bachelor's degree", "Master’s degree or higher")),
+
+    marital = factor(str_trim(marital),
+                      levels = c("Now married", "Widowed", "Divorced", "Separated", "Never married")),
+
+    employ = factor(str_trim(employ),
+                     levels = c("Working full-time", "Working part-time", "Not working")),
+
+    ethnicity = factor(str_trim(ethnicity),
+                        levels = c("White, Non-Hispanic", "Black, Non-Hispanic",
+                                   "Other, Non-Hispanic", "Hispanic", "2+ Races,                                                 Non-Hispanic")),
+
+    race_census = factor(str_trim(race_census),
+                          levels = c("White", "Black or African American",
+                                     "American Indian or Alaska Native", "Asian",
+                                     "Native Hawaiian/Pacific Islander", "2+ races")),
+
+    house_type = factor(str_trim(house_type),
+                         levels = c("A one-family house detached from any other house",
+                                    "One-family house attached to one or more houses",
+                                    "Building with 2 or more apartments",
+                                    "Other (mobile home, boat, RV, van, etc.)")),
+
+    sexual_orientation = factor(str_trim(sexual_orientation),
+                                 levels = c("Gay or lesbian", "Straight, that is, not gay",
+                                            "Bisexual", "Something else")),
+
+    financial_decision_maker = factor(str_trim(financial_decision_maker),
+                                       levels = c("I make all or most of the decisions",                                                  "Another household member and I share in the decisions", "Another household member makes all or most of the decisions")),
+
+        fraud_contacted_bank = factor(str_trim(fraud_contacted_bank),
+                                   levels = c("No institution/company was involved", "No",                                                 "Yes")),
+
+    fraud_lost_money = factor(
+      str_trim(fraud_lost_money),
+      levels = c("I lost money, but all of it was recovered or refunded",
+                 "I lost money, but some of it was recovered",
+                 "I lost money, and none of it was recovered or refunded",
+                 "No money was ever transferred out of or taken from my account",
+                 "I don't know")
+    )
+  )
+
+```
+
+# Introduction
+
+### Phenomenon of Interest
+
+Consumers' perceptions of their financial health and well-being can be shaped by a variety of financial experiences. Financial well-being is defined by the Consumer Financial Protection Bureau \[CFPB\] as "a state wherein a person can fully meet current and ongoing financial obligations, can feel secure in their financial future, and is able to make choices that allow them to enjoy life" (CFPB, 2015). Financial well-being is of particular interest to consumer behaviorists with a large area of research focusing on improving consumers financial health. Therefore, it is important to ensure our measures of financial well-being accurately capture the psychometric phenomenon.
+
+### Research Question
+
+Does the abbreviated, 5-item CFPB financial well-being scale map onto one coherent factor in the SHED 2025 sample? Does it also perform consistently across age groups?
+
+### Variables of Interest
+
+Therefore, the variables of interest for this analysis are the five financial well-being items and age. Please see Table 1 for the variable names.
+
+*Table 1*: Variable names, definitions and the scale items.
+
+| Variable | Question | Scale Items |
+|:-----------------------|:-----------------------|:-----------------------|
+| **Financial Well-Being Items 1-3** | *How well do each of these statements describe you or your situation?* | Completely, Very well, Somewhat, Very little, Not at all |
+| `wb_1` | *Because of my money situation, I feel like I will never have the things I want in life* | Completely, Very well, Somewhat, Very little, Not at all |
+| `wb_2` | *I am just getting by financially* | Completely, Very well, Somewhat, Very little, Not at all |
+| `wb_3` | *I am concerned that the money I have or will save won't last* | Completely, Very well, Somewhat, Very little, Not at all |
+| **Financial Well-Being Items 4-5** | *How often do each of these statements apply to you?* | Always, Often, Sometimes, Rarely, Never |
+| `wb_4` | *I have money left over at the end of the month* | Always, Often, Sometimes, Rarely, Never |
+| `wb_5` | *My finances control my life* | Always, Often, Sometimes, Rarely, Never |
+| `age_cat` | Age category | `18-24`, `25-34`, `35-44`, `45-54`, `55-64`, `65-74`, `75+` |
+
+### What should happen:
+
+If the scale works as designed, it should perform consistently across demographics other than age (CFPB, 2015) and load onto one factor. Therefore, this is what I expect to happen, however if it does not then this analysis will demonstrate that new financial well-being measures should be designed and tested. 
+
+# Methods
+
+### Overview of the Data Set
+
+The data set (`public2025`) comes from the Board of Governors of the Financial Reserve of the United States. It is a publicly available data set that includes data from the Board's 13th annual Survey of Household Economics and Decisionmaking. The survey was conducted in October 2025 and the data set was made publicly available in May 2026. The survey examines the financial lives of `r n` U.S. adults and their families to assess financial well-being, employment, care work, income, expenses, economic hardships, savings, banking, credit, and housing. The dataset contains `r nrow(shed_clean)` participants and `r ncol(shed_clean)` variables. (Board of Governors of the Financial Reserve System, 2026)
+
+### Data Preparation
+
+The raw SHED file (`public2025.csv`) was imported and variable names standardized with `janitor::clean_names()`. More than 90 variables were retained in the cleaned dataset because they may be relevant to broader research interests and were renamed to interpretable labels (e.g., `bk47_a` → `fraud_cc_experienced`). However, only the variables that will be used in this analysis appear in Table 1.
+
+Likert-type and banded items (e.g., credit approval confidence) were converted to ordered factors with explicit level ordering to preserve their ordinal structure for modeling. Nominal demographic variables (e.g. gender) were converted to unordered factors. Risk tolerance, originally a free-text/labeled 0–10 scale, was numerically extracted via regular expression to recover its underlying continuous scale.
+
+#### Variable Selection
+
+The specific variables that will be used in this analysis were then specifically selected to create a smaller data set for the purpose of this analysis.
+
+```{r}
+#| label: packages for CFA
+#| echo: False
+
+library(psych)
+library(lavaan)
+library(gt)
+library(dynamic)
+
+set.seed(9545)
+
+```
+
+```{r}
+#| label: variable selection for analysis
+
+dat <- shed_clean |>
+  select(
+    wb_1,
+    wb_2,
+    wb_3,
+    wb_4,
+    wb_5,
+    age_cat
+  ) 
+```
+
+The selected variables create a dataset (`dat`) that contains `r nrow(dat)` participants and `r ncol(dat)` variables.
+
+### Missing Data
+
+```{r}
+#| label: Missing observations for each well-being item
+
+miss <- dat |>
+  summarise(
+    across(
+      wb_1:wb_5,
+      ~ sum(is.na(.))
+    )
+  )
+  
+miss_table <- miss |>
+    gt() |>
+  tab_header(
+    title = "Missing Data Across Financial Wellbeing Items"
+  )
+
+miss_table
+
+miss_dem <- dat |>
+  summarise(missing_age = sum(is.na(age_cat)))
+  
+  
+miss_table_dem <- miss_dem |>
+    gt() |>
+  tab_header(
+    title = "Missing Data Across Demographic Values")
+
+miss_table_dem
+
+```
+
+Missingness in this dataset arises from two distinct sources. First, the SHED questionnaire uses extensive skip logic. For example: items in the fraud module (e.g., payment method involved, P2P service used, bank actions taken) were only administered to the subset of respondents who first indicated experiencing fraud or a scam (`bk47_a`/`bk47_b`). For these variables, NA reflects structural non-applicability rather than non-response. However, for this analysis, there should not be any issues with skip logic as all participants were asked to complete the financial well-being measures.
+
+Secondly, as can be seen in the above missingness tables, there are no missing values for these categories to account for.
+
+### Estimator Selection
+
+The financial well-being variables are all ordered categorical variables, with five response categories. Therefore, I will use weighted least seqaures mean and variance adjusted (WLSMV) in my CFA model to estimate the values. WLSMV is designed for ordinal categorical indicators and accounts for the variables measurement structure. Thus, it is the best estimator as it will not treat the variables as continuous. The model was then specified as a single-factor model, with all five indicators loading onto one latent financial well-being factor. The latent factor variance was fixed to one using the std.lv = TRUE argument to establish the scale of the latent variable. 
+ 
+### Distribution of Answers:
+
+```{r}
+#| label: Well-being counts
+
+# Count how many people chose each response option for each well-being measure
+
+wb1_counts <- dat |>
+  count(wb_1) |>
+  # p is the proportion of the sample in each category, P(Y = j).
+  mutate(p = n / sum(n))
+
+wb2_counts <- dat |>
+  count(wb_2) |>
+  mutate(p = n / sum(n))
+
+wb3_counts <- dat |>
+  count(wb_3) |>
+  mutate(p = n / sum(n))
+
+wb4_counts <- dat |>
+  count(wb_4) |>
+  mutate(p = n / sum(n))
+
+wb5_counts <- dat |>
+  count(wb_5) |>
+  mutate(p = n / sum(n))
+
+```
+
+```{r}
+#| label: format table
+
+wb1_counts |>
+  mutate(p = round(p, digits = 3)) |>
+  gt() |>
+  tab_header(title = "Counts of wb_1 indicator")
+
+wb2_counts |>
+  mutate(p = round(p, digits = 3)) |>
+  gt() |>
+  tab_header(title = "Counts of wb_2 indicator")
+
+wb3_counts  |>
+   mutate(p = round(p, digits = 3)) |>
+  gt() |>
+  tab_header(title = "Counts of wb_3 indicator")
+
+wb4_counts  |>
+   mutate(p = round(p, digits = 3)) |>
+  gt() |>
+  tab_header(title = "Counts of wb_4 indicator")
+
+wb5_counts |>
+  mutate(p = round(p, digits = 3)) |>
+  gt() |>
+  tab_header(title = "Counts of wb_5 indicator")
+
+```
+
+Every category has plenty of responses, so each threshold can be estimated without collapsing categories.
+
+```{r}
+#| label: Bar chart of wb counts
+
+#plot the counts
+plot_wb1 <- ggplot(wb1_counts, aes(x = wb_1, y = n, fill = wb_1)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  labs(title = "Five ordered categories:\nBecause of my money situation,\nI feel like I will never have the things I want in life",
+       x = NULL, y = "People") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+plot_wb1
+
+plot_wb2 <- ggplot(wb2_counts, aes(x = wb_2, y = n, fill = wb_2)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  labs(title = "Five ordered categories:\nI am just getting by financially",
+       x = NULL, y = "People") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+plot_wb2
+
+plot_wb3 <- ggplot(wb3_counts, aes(x = wb_3, y = n, fill = wb_3)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  labs(title = "Five ordered categories:\nI am concerned that the money I have or will save\nwon't last",
+       x = NULL, y = "People") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+plot_wb3
+
+plot_wb4 <- ggplot(wb4_counts, aes(x = wb_4, y = n, fill = wb_4)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  labs(title = "Five ordered categories:\nI have money left over at the end of the month",
+       x = NULL, y = "People") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+plot_wb4
+
+plot_wb5 <- ggplot(wb5_counts, aes(x = wb_5, y = n, fill = wb_5)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(12)) +
+  labs(title = "Five ordered categories:\nMy finances control my life",
+       x = NULL, y = "People") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+plot_wb5
+
+```
+
+### Data Analysis
+
+All analyses were conducted using R (R Core Team, 2025). Data preparation and manipulation were conducted using the tidyverse package (Wickham et al., 2019), and the original dataset was cleaned using janitor (Firke, 2024). Confirmatory factor analysis (CFA) was conducted using lavaan (Rosseel, 2012), while additional psychometric analyses were conducted using psych (Revelle, 2026) and mirt (Chalmers, 2012). Tables and visualizations were created using gt (Iannone et al., 2026) and ggplot2 (Wickham, 2016), respectively. Dynamic model-fit benchmarks were generated using the dynamic package (Wolf and McNeish, 2026).
+
+First, a one-factor CFA was estimated using the Weighted Least Squares Mean and Variance Adjusted (WLSMV) estimator, treating the five financial well-being indicators as ordered categorical variables. The model evaluated whether all five items loaded onto a single underlying financial well-being factor. Model fit was assessed using the scaled chi-square statistic, Comparative Fit Index (CFI), Tucker-Lewis Index (TLI), Root Mean Square Error of Approximation (RMSEA), and Standardized Root Mean Square Residual (SRMR). Standardized factor loadings and item-level R² values were also examined to assess the contribution of each indicator to the latent construct.
+
+Dynamic fit index cutoffs were additionally generated using the DDDFI procedure. These model-specific benchmarks were used to classify the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval according to different levels of approximate model fit.
+
+Next, item response theory (IRT) analyses were conducted using a graded response model (GRM) estimated with the mirt package. Before estimation, the five items were converted to numeric response categories, and the positively worded wb_4 item was reverse-coded so that higher values consistently represented greater financial well-being. Unidimensionality was examined using the unidimensionality coefficient and parallel analysis. The one-factor GRM was then estimated to examine item discrimination and response-category threshold parameters. Overall model fit was evaluated using the limited-information C2 statistic, RMSEA, CFI, and TLI. Item-level fit was examined using the S-X² statistic, while residual correlations (Q3) were inspected to assess potential local dependence between item pairs. Finally, item and test information functions were examined to evaluate how measurement information and conditional measurement precision varied across levels of the latent financial well-being trait.
+
+Finally, age-group measurement invariance and differential item functioning (DIF) were examined using multiple-group GRMs. The seven available age categories were retained as separate groups. Configural, metric, and scalar models were compared using likelihood-ratio tests to evaluate whether item discrimination and threshold parameters could be constrained to equality across age groups. DIF analyses were then conducted to investigate whether individual items demonstrated differences in discrimination and threshold-related parameters across groups. Holm adjustments were applied to the DIF tests to account for multiple comparisons. These analyses examined whether the items functioned consistently across age groups, beyond potential differences in respondents' underlying levels of financial well-being.
+
+
+# Results
+
+## CFA Analysis
+### Fitting the CFA Model
+
+```{r}
+#| label: specify-model
+
+wellbeing_script <- '
+
+wellbeing =~ wb_1 + wb_2 + wb_3 + wb_4 + wb_5 # Financial Wellbeing
+'
+```
+
+```{r}
+#| label: fit-model
+
+wellbeing_fit <- cfa(
+  model = wellbeing_script,
+  data = dat,
+  std.lv = TRUE,
+  estimator = "WLSMV"
+)
+
+```
+
+```{r}
+#| label: model-summary
+
+summary(
+  wellbeing_fit,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  rsquare = TRUE
+)
+```
+### CFA Loadings
+```{r}
+#| label: loadings
+
+loadings <- standardizedSolution(wellbeing_fit) |>
+  filter(op == "=~") |>
+  select(rhs, est.std)
+
+loadings |>
+  gt()
+
+```
+
+### Global Model Fit
+
+```{r}
+#| label: extract-fit
+
+fit <- fitMeasures(wellbeing_fit)
+
+chisq <- fit["chisq.scaled"]
+df <- fit["df"]
+pvalue <- fit["pvalue.scaled"]
+cfi <- fit["cfi.robust"]
+tli <- fit["tli.robust"]
+rmsea <- fit["rmsea.robust"]
+rmsea.lower <- fit["rmsea.ci.lower.robust"]
+rmsea.upper <- fit["rmsea.ci.upper.robust"]
+srmr <- fit["srmr"]
+
+```
+
+### Fit Table
+
+```{r}
+#| label: fit-table
+
+fit.table <- tibble(
+  Index = c(
+    "Chi-square",
+    "df",
+    "p",
+    "CFI",
+    "TLI",
+    "RMSEA",
+    "RMSEA 90% CI",
+    "SRMR"
+  ),
+  Value = c(
+    sprintf("%.2f", chisq),
+    sprintf("%.0f", df),
+    ifelse(pvalue < .001, "< .001", sprintf("%.3f", pvalue)),
+    sprintf("%.3f", cfi),
+    sprintf("%.3f", tli),
+    sprintf("%.3f", rmsea),
+    paste0(
+      "[",
+      sprintf("%.3f", rmsea.lower),
+      ", ",
+      sprintf("%.3f", rmsea.upper),
+      "]"
+    ),
+    sprintf("%.3f", srmr)
+  )
+)
+
+fit.table |>
+  gt() |>
+  tab_header(
+    title = "Global Fit of the One-Factor CFA"
+  )
+```
+
+### Parameter Estimates
+
+```{r}
+#| label: extract-parameters
+
+parameters <- parameterEstimates(
+  wellbeing_fit,
+  standardized = TRUE
+)
+```
+
+The one-factor model demonstrated strong overall fit according to the approximate and comparative fit indices, including a robust Comparative Fit Index (CFI = `r sprintf("%.3f", cfi)`), robust Tucker-Lewis Index (TLI = `r sprintf("%.3f", tli)`), robust Root Mean Square Error of Approximation (RMSEA = `r sprintf("%.3f", rmsea)`, 90% CI [`r sprintf("%.3f", rmsea.lower)`, `r sprintf("%.3f", rmsea.upper)`]), and Standardized Root Mean Square Residual (SRMR = `r sprintf("%.3f", srmr)`). Furthermore, the scaled chi-square test was statistically significant, χ²(`r round(df, 0)`) = `r round(chisq, 2)`$, *p* `r ifelse(pvalue < .001, "< .001", paste0("= ", sprintf("%.3f", pvalue)))`), although this statistic is sensitive to large sample sizes and the SHED dataset does have a large sample (n = `r nrow(dat)`).
+
+Additionally, all five indicators demonstrated substantial standardized factor loadings. Specifically, wb_1 (`r round(loadings$est.std[1], 3)`), wb_2 (`r round(loadings$est.std[2], 3)`), and wb_3 (`r round(loadings$est.std[3], 3)`) loaded positively onto the latent well-being factor. Similarly, wb_5 (`r round(loadings$est.std[5], 3)`) demonstrated a substantial positive loading. In contrast, wb_4 demonstrated a negative loading (`r round(loadings$est.std[4], 3)`), reflecting it is a reverse coded item, as shown in the coding scheme by the CFPB (2015). The direction is also consistent with the positively worded content of wb_4 compared with the negatively worded content of the other four items, alongside the current response-category ordering.
+
+```{r}
+#| label: parameter-table
+
+# Fully standardized factor loadings
+loadings <- parameters |>
+  filter(op == "=~") |>
+  transmute(
+    factor = lhs,
+    item = rhs,
+    std_loading = std.all
+  )
+
+# Fully standardized residual variances
+residuals <- parameters |>
+  filter(
+    op == "~~",
+    lhs == rhs,
+    lhs %in% loadings$item
+  ) |>
+  transmute(
+    item = lhs,
+    std_residual = std.all
+  )
+
+# R-squared / communalities
+r2 <- inspect(wellbeing_fit, "r2")
+
+communalities <- tibble(
+  item = names(r2),
+  r2 = as.numeric(r2)
+)
+
+# Combine all item-level information
+item.parameters <- loadings |>
+  left_join(residuals, by = "item") |>
+  left_join(communalities, by = "item")
+
+```
+
+```{r}
+#| label: display-item-parameter-table
+
+item.parameters |>
+  gt(groupname_col = "factor") |>
+  fmt_number(
+    columns = c(
+      std_loading,
+      std_residual,
+      r2
+    ),
+    decimals = 2
+  ) |>
+  cols_label(
+    item = "Item",
+    std_loading = "Std. Loading",
+    std_residual = "Std. Residual Variance",
+    r2 = "R² / Communality"
+  ) |>
+  tab_header(
+    title = "Item-Level CFA Parameter Estimates",
+    subtitle = "Fully standardized loadings, residual variances, and communalities"
+  )
+```
+
+The fully standardized factor loadings ranged from `r sprintf("%.2f", min(loadings$std_loading))` to `r sprintf("%.2f", max(loadings$std_loading))`. 
+
+Across the five items, R² values ranged from approximately `r sprintf("%.2f", min(item.parameters$r2))` to `r sprintf("%.2f", max(item.parameters$r2))`, suggesting that the latent factor explained varying amounts of item-level variance. wb_4 had the lowest R² value of `r sprintf("%.2f", min(item.parameters$r2))`, and thus comparatively more unexplained variance. However, the results do not necessarily indicate that it should be removed.  
+
+### Dynamic Fit Indices
+
+```{r} 
+#| label: dynamic-fit
+#| cache: true
+
+wellbeing_ddfi <- DDDFI(wellbeing_fit)
+
+```
+
+
+### Extract Dynamic Fit Results
+
+The `DDDFI` object contains both the observed fit of the model and model-specific cutoffs generated through simulation. Therefore,the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval will be extracted. 
+```{r} 
+#| label: extract-dddfi-fit
+
+dddfi.fit <- wellbeing_ddfi$fit
+
+# Give the columns clean, predictable names
+names(dddfi.fit) <- c(
+  "chisq",
+  "df",
+  "p",
+  "srmr",
+  "cfi",
+  "rmsea",
+  "rmsea_ci_upper"
+)
+
+# Extract quantities for dynamic reporting
+dddfi.cfi <- dddfi.fit$cfi
+dddfi.rmsea <- dddfi.fit$rmsea
+dddfi.rmsea.ci <- dddfi.fit$rmsea_ci_upper
+
+```
+
+```{r} 
+#| label: extract-dddfi-cutoffs
+
+# Extract raw cutoff object
+raw.cutoffs <- wellbeing_ddfi$cutoffs
+
+# Convert special "noquote" object to a conventional matrix
+cutoff.matrix <- matrix(
+  as.character(raw.cutoffs),
+  nrow = nrow(raw.cutoffs),
+  ncol = ncol(raw.cutoffs),
+  dimnames = dimnames(raw.cutoffs)
+)
+
+# Convert to a data frame without relying on the original
+# non-standard column names
+dddfi.cutoffs <- as.data.frame(
+  cutoff.matrix,
+  stringsAsFactors = FALSE
+)
+
+# Assign clean names explicitly
+names(dddfi.cutoffs) <- c(
+  "mad",
+  "sim_mad",
+  "cfi",
+  "rmsea",
+  "rmsea_ci_upper"
+)
+
+# Preserve the fit categories stored in the row names
+dddfi.cutoffs$fit <- rownames(dddfi.cutoffs)
+
+# Retain only the substantive fit categories and
+# the three fit statistics of interest
+dddfi.cutoffs <- dddfi.cutoffs |>
+  filter(
+    fit %in% c(
+      "Consistent",
+      "Close",
+      "Fair",
+      "Mediocre"
+    )
+  ) |>
+  select(
+    fit,
+    cfi,
+    rmsea,
+    rmsea_ci_upper
+  ) |>
+  mutate(
+    across(
+      c(cfi, rmsea, rmsea_ci_upper),
+      as.numeric
+    )
+  )
+
+dddfi.cutoffs
+```
+
+### Dynamic Fit Cutoffs
+
+The resulting values provide model-specific benchmarks for different degrees of approximate model fit.
+
+```{r} 
+#| label: dddfi-cutoff-table
+
+dddfi.cutoffs |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      cfi,
+      rmsea,
+      rmsea_ci_upper
+    ),
+    decimals = 3
+  ) |>
+  cols_label(
+    fit = "Fit Level",
+    cfi = "CFI",
+    rmsea = "RMSEA",
+    rmsea_ci_upper = "RMSEA 90% CI Upper Bound"
+  ) |>
+  tab_header(
+    title = "Dynamic Fit Index Cutoffs",
+    subtitle = "Model-specific benchmarks generated by DDDFI"
+  )
+```
+
+For this model, the dynamically generated **close-fit** benchmarks were CFI = `r sprintf("%.3f", dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Close"])`, RMSEA = `r sprintf("%.3f", dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Close"])`, and RMSEA 90% CI upper bound = `r sprintf("%.3f", dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Close"])`.
+
+The corresponding **fair-fit** benchmarks were CFI = `r sprintf("%.3f", dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Fair"])`, RMSEA = `r sprintf("%.3f", dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Fair"])`, and RMSEA 90% CI upper bound = `r sprintf("%.3f", dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Fair"])`.
+
+### Classify the Observed Model Fit
+
+```{r} 
+#| label: classify-dddfi
+
+classify_lower_better <- function(
+    observed,
+    consistent,
+    close,
+    fair,
+    mediocre
+) {
+  case_when(
+    observed <= consistent ~ "Consistent",
+    observed <= close ~ "Close",
+    observed <= fair ~ "Fair",
+    observed <= mediocre ~ "Mediocre",
+    TRUE ~ "Poor"
+  )
+}
+
+classify_higher_better <- function(
+    observed,
+    consistent,
+    close,
+    fair,
+    mediocre
+) {
+  case_when(
+    observed >= consistent ~ "Consistent",
+    observed >= close ~ "Close",
+    observed >= fair ~ "Fair",
+    observed >= mediocre ~ "Mediocre",
+    TRUE ~ "Poor"
+  )
+}
+```
+
+```{r} 
+#| label: classify-observed-fit
+
+cfi.class <- classify_higher_better(
+  observed = dddfi.cfi,
+  consistent = dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Consistent"],
+  close = dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Close"],
+  fair = dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Fair"],
+  mediocre = dddfi.cutoffs$cfi[dddfi.cutoffs$fit == "Mediocre"]
+)
+
+rmsea.class <- classify_lower_better(
+  observed = dddfi.rmsea,
+  consistent = dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Consistent"],
+  close = dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Close"],
+  fair = dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Fair"],
+  mediocre = dddfi.cutoffs$rmsea[dddfi.cutoffs$fit == "Mediocre"]
+)
+
+rmsea.ci.class <- classify_lower_better(
+  observed = dddfi.rmsea.ci,
+  consistent = dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Consistent"],
+  close = dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Close"],
+  fair = dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Fair"],
+  mediocre = dddfi.cutoffs$rmsea_ci_upper[dddfi.cutoffs$fit == "Mediocre"]
+)
+```
+
+### Dynamic Evaluation of Model Fit
+
+The observed CFI was `r sprintf("%.3f", dddfi.cfi)`, corresponding to **`r cfi.class` fit** according to its model-specific dynamic benchmarks. The observed RMSEA was `r sprintf("%.3f", dddfi.rmsea)`, corresponding to **`r rmsea.class` fit**. Finally, the upper bound of the RMSEA 90% confidence interval was `r sprintf("%.3f", dddfi.rmsea.ci)`, corresponding to **`r rmsea.ci.class` fit**.
+
+```{r} 
+#| label: dddfi-results-table
+
+dddfi.results <- tibble(
+  fit_index = c(
+    "CFI",
+    "RMSEA",
+    "RMSEA 90% CI Upper Bound"
+  ),
+  observed = c(
+    dddfi.cfi,
+    dddfi.rmsea,
+    dddfi.rmsea.ci
+  ),
+  classification = c(
+    cfi.class,
+    rmsea.class,
+    rmsea.ci.class
+  )
+)
+
+dddfi.results |>
+  gt() |>
+  fmt_number(
+    columns = observed,
+    decimals = 3
+  ) |>
+  cols_label(
+    fit_index = "Fit Index",
+    observed = "Observed",
+    classification = "Dynamic Classification"
+  ) |>
+  tab_header(
+    title = "Dynamic Evaluation of Model Fit",
+    subtitle = "Observed fit evaluated against model-specific DDDFI benchmarks"
+  )
+```
+## CFA Discussion
+
+The CFA findings provide preliminary support for a single-factor representation of financial well-being in the SHED sample. However, CFA primarily evaluates the overall factor structure and relationships between items and the latent construct. The subsequent IRT analysis will provide a more detailed examination of individual item characteristics and how well the items measure financial well-being across different levels of the latent trait.
+
+## IRT
+
+```{r}
+#| label: IRT setup
+
+library(mirt)
+
+```
+
+```{r}
+#| label: prepare-irt-data
+
+# Arranging the data into a numeric dataset for the IRT analysis
+irt_items <- dat |>
+  select(wb_1:wb_5) |>
+  mutate(across(everything(), ~ as.integer(.x)))
+
+# creating items to test unidimensiality 
+
+items <- as.data.frame(
+  irt_items |>
+    select(wb_1, wb_2, wb_3, wb_4, wb_5)
+)
+
+# 6 - wb_4 to reverse code as scale is 1-5
+items$wb_4 <- 6 - items$wb_4
+
+n_respondents <- nrow(items)
+n_incomplete <- sum(!complete.cases(items))
+
+```  
+  
+### Unidimensionality
+
+```{r}
+#| label: unidim
+
+unidim_wellbeing <- unidim(items)
+
+u_wellbeing <- unname(unidim_wellbeing$uni["u"])
+
+```
+
+The unidimensionality coefficient for financial well-being was `r sprintf("%.2f", u_wellbeing)`, providing an initial indication of the extent to which the five items reflect a common underlying dimension.
+
+### Parallel analysis
+
+```{r}
+#| label: parallel
+#| fig-width: 8
+#| fig-height: 5
+
+parallel <- fa.parallel(items, fa = "fa")
+pa_factors <- parallel$nfact
+```
+
+Parallel analysis indicated `r pa_factors` factors. This aligns with the CFA analysis where the indicators loaded on one latent variable successfully. This provides additional support that the abbreviated CFPB scale measures a single latent construct.
+
+### Graded response model
+
+```{r}
+#| label: fit-1d
+#| cache: true
+#| cache.lazy: false
+
+set.seed(9545)
+mod_1d <- mirt(
+  data = items,
+  model = 1,
+  itemtype = "graded",
+  SE = TRUE
+)
+```
+
+### Limited-information fit
+
+```{r}
+#| label: m2-fit
+#| cache: true
+
+set.seed(9545)
+
+fit_1d <- M2(
+  mod_1d,
+  type = "C2",
+  QMC = TRUE
+)
+
+```
+
+```{r}
+#| label: m2-table
+
+m2_row <- function(fit, model) {
+  ci_names <- grep("^RMSEA_[0-9]", names(fit), value = TRUE)
+  srmsr <- fit$SRMSR
+  if (is.list(srmsr)) {
+    srmsr <- unlist(srmsr)[1]
+  }
+  tibble(
+    model = model,
+    c2 = fit$M2,
+    df = fit$df,
+    p = fit$p,
+    rmsea = fit$RMSEA,
+    rmsea_lower = if (length(ci_names)) fit[[ci_names[1]]] else NA_real_,
+    rmsea_upper = if (length(ci_names) > 1) fit[[ci_names[2]]] else NA_real_,
+    srmsr = as.numeric(srmsr)[1],
+    tli = if (is.null(fit$TLI)) NA_real_ else fit$TLI,
+    cfi = if (is.null(fit$CFI)) NA_real_ else fit$CFI
+  )
+}
+
+m2_table <- bind_rows(
+  m2_row(fit_1d, "1 factor"))
+
+m2_table |>
+  gt() |>
+  fmt_number(columns = c(c2, df), decimals = 1) |>
+  fmt_number(columns = c(rmsea, rmsea_lower, rmsea_upper, srmsr, tli, cfi), decimals = 3) |>
+  cols_label(
+    model = "Model",
+    c2 = "C2",
+    df = "df",
+    p = "p",
+    rmsea = "RMSEA",
+    rmsea_lower = "RMSEA lower",
+    rmsea_upper = "RMSEA upper",
+    srmsr = "SRMSR",
+    tli = "TLI",
+    cfi = "CFI"
+  ) |>
+  fmt(
+    columns = p,
+    fns = function(x) ifelse(x < .001, "< .001", sprintf("%.3f", x))
+  ) |>
+  tab_header(
+    title = "C2 fit of the graded response model"
+  )
+```
+
+For the one factor financial well-being model, C2 was `r sprintf("%.1f", m2_table$c2[1])` on `r sprintf("%.0f", m2_table$df[1])` df, *p* `r if (m2_table$p[1] < .001) "< .001" else paste("=", sprintf("%.3f", m2_table$p[1]))`, with RMSEA = `r sprintf("%.3f", m2_table$rmsea[1])` and CFI = `r sprintf("%.3f", m2_table$cfi[1])`.
+
+### Item parameters
+
+```{r}
+#| label: item-parameters
+
+pars <- coef(mod_1d, IRTpars = TRUE, simplify = TRUE)
+raw_items <- as.data.frame(pars$items)
+
+item_parameters <- raw_items |>
+  rownames_to_column("item") |>
+  as_tibble() |>
+  mutate(
+    scale = "Financial Wellbeing"
+  ) |>
+  select(item, scale, a, b1, b2, b3, b4)
+
+```
+
+```{r}
+#| label: item-parameter-table
+
+
+item_parameters |>
+  gt(groupname_col = "scale") |>
+  fmt_number(columns = where(is.numeric), decimals = 2) |>
+  cols_label(item = "Item", a = "a") |>
+  tab_header(
+    title = "One-factor graded response parameters",
+    subtitle = "Discrimination on the assigned factor and category thresholds"
+  )
+```
+
+Discriminations ranged from `r sprintf("%.2f", min(item_parameters$a))` to `r sprintf("%.2f", max(item_parameters$a))`. This suggests that all five items contribute information about financial well-being, although some items distinguish more effectively between respondents at different levels of the latent trait.
+
+### Item fit and local dependence
+
+```{r}
+#| label: itemfit
+#| cache: true
+#| cache.lazy: false
+
+set.seed(9545)
+item_fit_raw <- itemfit(mod_1d, na.rm = TRUE, QMC = TRUE)
+```
+Although the overall model fit was strong, the item-level S-X² tests indicated statistically significant misfit for all five items (all p below .001). Given the large sample size, these results should be interpreted alongside the magnitude of the fit statistics rather than significance alone.
+
+```{r}
+#| label: q3
+#| cache: true
+#| cache.lazy: false
+
+set.seed(9545)
+q3_result <- residuals(mod_1d, type = "Q3", QMC = TRUE)
+```
+
+```{r}
+#| label: itemfit-table
+
+item_fit <- as.data.frame(item_fit_raw)
+if (!"item" %in% names(item_fit)) {
+  item_fit <- rownames_to_column(item_fit, "item")
+}
+
+p_cols <- names(item_fit)[grepl("p", names(item_fit), ignore.case = TRUE)]
+numeric_cols <- setdiff(
+  names(item_fit)[vapply(item_fit, is.numeric, logical(1))],
+  p_cols
+)
+n_item_misfit <- if ("p.S_X2" %in% names(item_fit)) {
+  sum(item_fit$p.S_X2 < .05, na.rm = TRUE)
+} else {
+  NA_integer_
+}
+
+item_fit |>
+  gt() |>
+  fmt_number(columns = all_of(numeric_cols), decimals = 3) |>
+  fmt(
+    columns = all_of(p_cols),
+    fns = function(x) {
+      ifelse(is.na(x), "", ifelse(x < .001, "< .001", sprintf("%.3f", x)))
+    }
+  ) |>
+  tab_header(
+    title = "S-X2 item fit for the one-factor model"
+  )
+```
+`r if (is.na(n_item_misfit)) "S-X2 p-values are in the table." else paste0(n_item_misfit, " of ", nrow(item_fit), " items had an S-X2 p-value below .05.")`
+
+```{r}
+#| label: q3-summary
+
+q3_matrix <- q3_result
+if (is.list(q3_matrix)) {
+  q3_matrix <- if (!is.null(q3_matrix$Q3)) q3_matrix$Q3 else q3_matrix[[1]]
+}
+q3_matrix <- as.matrix(q3_matrix)
+
+q3_upper <- q3_matrix
+q3_upper[lower.tri(q3_upper, diag = TRUE)] <- NA
+q3_max <- max(abs(q3_upper), na.rm = TRUE)
+q3_pos <- which(abs(q3_upper) == q3_max, arr.ind = TRUE)[1, ]
+q3_pair <- rownames(q3_matrix)[q3_pos]
+n_q3_large <- sum(abs(q3_upper) > .20, na.rm = TRUE)
+
+as.data.frame(q3_matrix) |>
+  rownames_to_column("item")
+```
+
+The largest absolute Q3 residual was `r sprintf("%.2f", q3_max)`, between `r q3_pair[1]` and `r q3_pair[2]`. `r n_q3_large` item pairs had an absolute Q3 residual larger than .20.
+
+### Information
+
+```{r}
+#| label: information-functions
+
+get_item_information <- function(model, theta = seq(-4, 4, length.out = 201)) {
+
+  item_names <- colnames(model@Data$data)
+
+  bind_rows(lapply(seq_along(item_names), function(i) {
+
+    info <- iteminfo(
+      extract.item(model, i),
+      Theta = matrix(theta, ncol = 1)
+    )
+
+    tibble(
+      item = item_names[i],
+      theta = theta,
+      information = as.numeric(info)
+    )
+  }))
+}
+
+```
+
+```{r}
+#| label: scale-information
+#| fig-width: 8
+#| fig-height: 5
+
+theta <- seq(-4, 4, length.out = 201)
+
+scale_information <- tibble(
+  theta = theta,
+  information = as.numeric(testinfo(
+    mod_1d,
+    Theta = matrix(theta, ncol = 1)
+  ))
+) |>
+  mutate(SE = 1 / sqrt(information))
+
+ggplot(scale_information, aes(x = theta, y = information)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = expression(theta),
+    y = "Test information",
+    title = "Test information for financial well-being"
+  ) +
+  theme_classic()
+
+ggplot(scale_information, aes(x = theta, y = SE)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = expression(theta),
+    y = "Conditional standard error",
+    title = "Conditional measurement precision"
+  ) +
+  theme_classic()
+
+```
+
+The test information curve indicates that the scale provides the greatest measurement information across the middle range of financial well-being (approximately θ = -1 to 0.7), with information decreasing toward both ends of the latent trait. 
+The conditional standard error mirrors this result as it is lowest across the middle range and increases toward the tails, indicating that the scale measures financial well-being more precisely among respondents closer to the centre of the latent trait distribution than among those with very low or very high financial well-being.
+
+```{r}
+#| label: item-information
+#| fig-width: 9
+#| fig-height: 6
+
+item_information <- get_item_information(mod_1d)
+
+ggplot(item_information, aes(x = theta, y = information, color = item)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = expression(theta),
+    y = "Item Information",
+    color = "Item",
+    title = "Item Information Across Financial Well-Being"
+  ) +
+  theme_classic()
+```
+
+The item information curves show that wb_1 and wb_3 contribute the most information, while wb_4 contributes the least.
+
+## IRT Discussion
+
+Overall, the IRT analysis provided additional insight into how the five items function as indicators of financial well-being. The one-factor graded response model demonstrated strong overall fit, and the discrimination estimates suggested that all five items contributed to measuring the underlying construct, although some items were more informative than others. However, the item-level fit results indicated some differences in how well individual items fit the model, particularly wb_2. The Q3 results did not identify substantial local dependence between item pairs, suggesting that the items largely contributed distinct information. Finally, the information functions illustrated how the scale's measurement precision varied across levels of financial well-being. Taken together, these findings provide further support for the use of the abbreviated five-item scale as a measure of financial well-being, while also highlighting some differences in individual item performance.
+
+## Age-Group Measurement Invariance and Differential Item Functioning (DIF)
+
+```{r}
+#| label: DIF setup
+
+age_group <- factor(
+  as.character(dat$age_cat),
+  levels = c("18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"),
+  labels = c("18_24", "25_34", "35_44",
+             "45_54", "55_64", "65_74", "75_plus")
+)
+
+table(age_group)
+  
+
+```
+
+```{r}
+#| label: age-invariance
+#| cache: true
+#| cache.lazy: false
+
+# Configural: estimate item parameters separately across age groups
+set.seed(9545)
+age_configural <- multipleGroup(
+  data = items,
+  model = 1,
+  group = age_group,
+  itemtype = "graded"
+)
+
+# Metric: constrain item discrimination parameters across age groups
+set.seed(9545)
+age_metric <- multipleGroup(
+  data = items,
+  model = 1,
+  group = age_group,
+  itemtype = "graded",
+  invariance = c("slopes", "free_var")
+)
+
+# Scalar: additionally constrain item thresholds across age groups
+# Allow latent means and variances to differ across the non-reference groups
+set.seed(9545)
+age_scalar <- multipleGroup(
+  data = items,
+  model = 1,
+  group = age_group,
+  itemtype = "graded",
+  invariance = c("slopes", "intercepts", "free_var", "free_means")
+)
+
+```
+
+```{r}
+#| label: age-invariance-tests
+
+# Test equal discrimination parameters
+metric_test <- anova(age_metric, age_configural)
+
+# Test equal thresholds, allowing latent distributions to differ
+scalar_test <- anova(age_scalar, age_metric)
+
+metric_test
+scalar_test
+
+```
+
+```{r}
+# Invariance table
+
+metric_results <- as.data.frame(metric_test)
+scalar_results <- as.data.frame(scalar_test)
+
+# Extract model fit statistics
+invariance_table <- tibble(
+  model = c("Configural", "Metric", "Scalar"),
+  AIC = c(
+    metric_results["age_configural", "AIC"],
+    metric_results["age_metric", "AIC"],
+    scalar_results["age_scalar", "AIC"]
+  ),
+  SABIC = c(
+    metric_results["age_configural", "SABIC"],
+    metric_results["age_metric", "SABIC"],
+    scalar_results["age_scalar", "SABIC"]
+  ),
+  BIC = c(
+    metric_results["age_configural", "BIC"],
+    metric_results["age_metric", "BIC"],
+    scalar_results["age_scalar", "BIC"]
+  ),
+  logLik = c(
+    metric_results["age_configural", "logLik"],
+    metric_results["age_metric", "logLik"],
+    scalar_results["age_scalar", "logLik"]
+  ),
+  delta_chisq = c(
+    NA,
+    metric_results[which(!is.na(metric_results$X2))[1], "X2"],
+    scalar_results[which(!is.na(scalar_results$X2))[1], "X2"]
+  ),
+  delta_df = c(
+    NA,
+    metric_results[which(!is.na(metric_results$df))[1], "df"],
+    scalar_results[which(!is.na(scalar_results$df))[1], "df"]
+  ),
+  delta_p = c(
+    NA,
+    metric_results[which(!is.na(metric_results$p))[1], "p"],
+    scalar_results[which(!is.na(scalar_results$p))[1], "p"]
+  )
+)
+
+metric_p <- invariance_table$delta_p[2]
+scalar_p <- invariance_table$delta_p[3]
+
+# Display table
+invariance_table |>
+  gt() |>
+  fmt_number(
+    columns = c(AIC, SABIC, BIC, logLik, delta_chisq),
+    decimals = 2
+  ) |>
+  fmt_number(columns = delta_df, decimals = 0) |>
+  fmt(
+    columns = delta_p,
+    fns = function(x) {
+      ifelse(is.na(x), "", ifelse(x < .001, "< .001", sprintf("%.3f", x)))
+    }
+  ) |>
+  sub_missing(missing_text = "") |>
+  cols_label(
+    model = "Model",
+    AIC = "AIC",
+    SABIC = "SABIC",
+    BIC = "BIC",
+    logLik = "Log-likelihood",
+    delta_chisq = html("&Delta;&chi;<sup>2</sup>"),
+    delta_df = html("&Delta;df"),
+    delta_p = "p"
+  ) |>
+  tab_header(
+    title = "Age-group measurement invariance",
+    subtitle = "Each likelihood-ratio test compares a constrained model with the preceding model"
+  )
+```
+
+Metric invariance was `r if (metric_p < .05) "rejected" else "retained"`,
+$\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[2])`) =
+`r sprintf("%.2f", invariance_table$delta_chisq[2])`$,
+*p* `r if (metric_p < .001) "< .001" else paste("=", sprintf("%.3f", metric_p))`.
+Scalar invariance was
+`r if (scalar_p < .05) "rejected" else "retained"`,
+$\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[3])`) =
+`r sprintf("%.2f", invariance_table$delta_chisq[3])`$,
+*p* `r if (scalar_p < .001) "< .001" else paste("=", sprintf("%.3f", scalar_p))`.
+These findings suggest that the scale does not demonstrate full measurement invariance across the seven available age groups.
+
+```{r}
+#| label: DIF omnibus, discrimination, and thresholds
+
+set.seed(9545)
+
+# Omnibus: discrimination and all thresholds
+age_dif <- DIF(
+  MGmodel = age_scalar,
+  which.par = c("a1", paste0("d", 1:4)),
+  scheme = "drop",
+  p.adjust = "holm"
+)
+
+# Discrimination DIF
+age_dif_a <- DIF(
+  MGmodel = age_scalar,
+  which.par = "a1",
+  scheme = "drop",
+  p.adjust = "holm"
+)
+
+# Threshold DIF
+age_dif_d <- DIF(
+  MGmodel = age_scalar,
+  which.par = paste0("d", 1:4),
+  scheme = "drop",
+  p.adjust = "holm"
+)
+
+```
+```{r}
+#| label: Make DIF table
+
+# Combine the three DIF analyses
+
+make_dif_table <- function(x, test_name) {
+  as.data.frame(x) |>
+    rownames_to_column("item") |>
+    mutate(test = test_name, .before = 1)
+}
+
+dif_table <- bind_rows(
+  make_dif_table(age_dif, "Overall"),
+  make_dif_table(age_dif_a, "Discrimination"),
+  make_dif_table(age_dif_d, "Thresholds")
+) |>
+  select(test, item, X2, df, p, adj_p, converged)
+
+```
+
+```{r}
+#| label: DIF table 
+
+dif_table |>
+  gt() |>
+  fmt_number(columns = X2, decimals = 2) |>
+  fmt_number(columns = df, decimals = 0) |>
+  fmt(
+    columns = c(p, adj_p),
+    fns = function(x) {
+      ifelse(is.na(x), "", ifelse(x < .001, "< .001", sprintf("%.3f", x)))
+    }
+  ) |>
+  cols_label(
+    test = "DIF test",
+    item = "Item",
+    X2 = html("&chi;<sup>2</sup>"),
+    df = "df",
+    p = "p",
+    adj_p = "Adjusted p",
+    converged = "Converged"
+  ) |>
+  tab_header(
+    title = "Differential item functioning across age groups",
+    subtitle = "Likelihood-ratio tests with Holm-adjusted p-values"
+  )
+
+```
+
+```{r}
+#| label: DIF inline
+#| output: False
+
+# Identify items showing evidence of DIF
+
+overall_dif_items <- dif_table |>
+  filter(test == "Overall", adj_p < .05) |>
+  pull(item)
+
+discrimination_dif_items <- dif_table |>
+  filter(test == "Discrimination", adj_p < .05) |>
+  pull(item)
+
+threshold_dif_items <- dif_table |>
+  filter(test == "Thresholds", adj_p < .05) |>
+  pull(item)
+
+# Calculate counts and item names
+
+n_dif_items <- length(overall_dif_items)
+
+dif_item_names <- paste(overall_dif_items, collapse = ", ")
+
+```
+
+
+Differential item functioning (DIF) was examined across the seven age groups. The omnibus DIF tests identified `r n_dif_items` of the five items (`r dif_item_names`) as showing evidence of DIF after adjusting for multiple comparisons. Discrimination DIF was identified for `r length(discrimination_dif_items)` items, while threshold DIF was identified for `r length(threshold_dif_items)` items. These findings suggest that both the relationship between individual items and underlying financial well-being, as well as the response-category thresholds, vary across age groups.
+
+```{r}
+#| label: Extract item parameters from the configural model
+#| include: False
+
+age_configural_pars <- coef(
+  age_configural,
+  IRTpars = TRUE,
+  simplify = TRUE
+)
+
+# Display the item parameter matrices
+lapply(age_configural_pars, function(x) x$items)
+
+```
+Overall, all five items demonstrated evidence of DIF but, the initial screening did not identify any clearly invariant items that could serve as anchor items for subsequent analyses. Therefore, the results suggest that age-related differences in item functioning may be present throughout the abbreviated scale. However, without establishing a set of invariant anchor items, it is difficult to determine the extent to which these differences reflect specific item-level effects on a common latent scale.
+
+# General Discussion
+
+Overall, the findings provided support for the unidimensional structure of the abbreviated five-item CFPB Financial Well-Being Scale, but revealed some inconsistencies in how the items functioned across age groups. The CFA results indicated that a one-factor model fit the data well, suggesting that the five items reflected a common underlying construct of financial well-being. The IRT results provided additional support for this structure, although individual items differed in their performance. In particular, wb_1 and wb_3 demonstrated the highest discrimination, whereas wb_2 showed the greatest degree of item misfit. The age-group analyses, however, revealed evidence of measurement non-invariance, with all five items showing some evidence of differential item functioning (DIF). This suggests that respondents' age may influence how certain items relate to underlying financial well-being. Therefore, although the scale appears to measure a coherent construct overall, its items may not function consistently across age groups.
+
+## Limitations
+
+Several limitations should be considered when interpreting these findings. First, the available SHED age categories did not align with the CFPB's original age distinction of 18–61 and 62+, as the 55–64 category included respondents on both sides of this boundary. Therefore, the analyses could not directly evaluate measurement differences using the original age groups. Additionally, all five items were identified as showing evidence of DIF, meaning that no clearly invariant items were established as anchors for further comparisons. The large sample size may also have contributed to statistically significant results, even where differences may have limited practical importance. Finally, the IRT model produced a warning during the calculation of the M2 fit statistics, so these results should be interpreted cautiously.
+
+## Implications
+
+Despite these limitations, the findings highlight the importance of examining both the factor structure and item functioning of abbreviated measurement scales. Although the five-item CFPB scale demonstrated a coherent one-factor structure, the evidence of age-related DIF suggests that researchers should be cautious when comparing financial well-being scores across age groups. Future research could examine the scale using age categories that align more closely with the CFPB's original scoring approach and investigate whether the identified item differences meaningfully affect scale scores. This would help clarify whether the abbreviated scale can be used consistently across different age groups.
+
+# Conclusion
+Overall, the findings provide evidence that the abbreviated CFPB financial well-being scale does not demonstrate equivalent measurement properties across age groups. Both the measurement invariance comparisons and the DIF analyses indicated that item discrimination and response-category thresholds varied across the available age groups. These findings suggest that the scale may not function consistently across respondents of different ages, highlighting the importance of considering age-related measurement differences when assessing financial well-being. However, because the available SHED age categories do not align exactly with the CFPB's distinction between respondents aged 18–61 and those aged 62 and older, the findings cannot directly establish whether the CFPB's age-specific scoring recommendations adequately address these differences.
+
+# References
+
+Consumer Financial Protection Bureau. (2015). Measuring     financial well-being: A guide to using the CFPB Financial Well-Being Scale. https://www.consumerfinance.gov/data-research/research-reports/financial-well-being-scale/
+
+Board of Governors of the Financial Reserve System. (2026). Survey of Household Economics and Decisionmaking \[Data set\]. https://doi.org/10.17016/datasets.002
+
+# R Reference
+
+R Core Team (2025). _R: A Language and Environment for  Statistical Computing_. R Foundation for Statistical        Computing, Vienna, Austria. R version 4.5.1 (2025-06-13 ucrt). <https://www.R-project.org/>.
+
+```{r}
+#| label: session-info
+
+sessionInfo()
+```
+
+# R Package References
+
+Rosseel Y., Jorgensen T. D., De Wilde L. (2026). lavaan: Latent Variable Analysis. R package version 0.7.3. https://doi.org/10.32614/CRAN.package.lavaan
+
+Rosseel, Y. (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software, 48(2), 1-36. https://doi.org/10.18637/jss.v048.i02
+
+William Revelle (2026). _psych: Procedures for Psychological, Psychometric, and Personality Research_. Northwestern University, Evanston, Illinois. R package version 2.6.9, <https://CRAN.R-project.org/package=psych>.
+
+R. Philip Chalmers (2012). mirt: A Multidimensional Item Response Theory Package for the R Environment. Journal of Statistical Software, 48(6), 1-29. Version 1.48. doi:10.18637/jss.v048.i06
+
+Iannone R, Cheng J, Schloerke B, Haughton S, Hughes E, Lauer A, François R, Seo J, Brevoort K, Roy O (2026). _gt: Easily Create Presentation-Ready Display Tables_. doi:10.32614/CRAN.package.gt <https://doi.org/10.32614/CRAN.package.gt>, R package version 1.3.0, <https://CRAN.R-project.org/package=gt>.
+  
+Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” _Journal of Open Source Software_, *4*(43), 1686. doi:10.21105/joss.01686 <https://doi.org/10.21105/joss.01686>.
+
+Firke S (2024). _janitor: Simple Tools for Examining and Cleaning Dirty Data_. doi:10.32614/CRAN.package.janitor <https://doi.org/10.32614/CRAN.package.janitor>, R package version 2.2.1, <https://CRAN.R-project.org/package=janitor>.
+
+G. Wolf M, McNeish D (2026). _dynamic: DFI Cutoffs for Latent Variable Models_. R package version 1.1.0, commit 90aa51f7cd34d7de936dc36ff99a7b8363ed10d7, <https://github.com/melissagwolf/dynamic>.
+
+H. Wickham. ggplot2: Elegant Graphics for Data Analysis.
+Springer-Verlag New York, 2016.

@@ -1,0 +1,86 @@
+[33m77deb64[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m including index_cache to gitignore so files will push to git.
+ .gitignore                                          |   4 [32m++++[m
+ index_cache/html/__packages                         |  17 [31m-----------------[m
+ ...nvariance_2c48ab1e6197bc96063bd8b91148098e.RData | Bin [31m1017804[m -> [32m0[m bytes
+ ...namic-fit_d853440732d810058981828f8f9232ff.RData | Bin [31m2769[m -> [32m0[m bytes
+ ...dynamic-fit_d853440732d810058981828f8f9232ff.rdb | Bin [31m497122141[m -> [32m0[m bytes
+ ...dynamic-fit_d853440732d810058981828f8f9232ff.rdx | Bin [31m157[m -> [32m0[m bytes
+ .../fit-1d_61b085bd1364c799237fe71b06915e85.RData   | Bin [31m148384[m -> [32m0[m bytes
+ .../itemfit_2638f5d75adab2090a4a8c2d1440d4fd.RData  | Bin [31m3073[m -> [32m0[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.RData   | Bin [31m2795[m -> [32m0[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.rdb     | Bin [31m239[m -> [32m0[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.rdx     | Bin [31m145[m -> [32m0[m bytes
+ .../html/q3_05e31ed95a0cb49cd2e0bbcf6c1d7c47.RData  | Bin [31m3233[m -> [32m0[m bytes
+ .../figure-html/Bar chart of wb counts-1.png        | Bin [31m26378[m -> [32m0[m bytes
+ .../figure-html/Bar chart of wb counts-2.png        | Bin [31m24526[m -> [32m0[m bytes
+ .../figure-html/Bar chart of wb counts-3.png        | Bin [31m24902[m -> [32m0[m bytes
+ .../figure-html/Bar chart of wb counts-4.png        | Bin [31m24221[m -> [32m0[m bytes
+ .../figure-html/Bar chart of wb counts-5.png        | Bin [31m24531[m -> [32m0[m bytes
+ index_files/figure-html/item-information-1.png      | Bin [31m24292[m -> [32m0[m bytes
+ index_files/figure-html/parallel-1.png              | Bin [31m20871[m -> [32m0[m bytes
+ index_files/figure-html/scale-information-1.png     | Bin [31m13552[m -> [32m0[m bytes
+ index_files/figure-html/scale-information-2.png     | Bin [31m12908[m -> [32m0[m bytes
+ 21 files changed, 4 insertions(+), 17 deletions(-)
+[33mb12ea54[m initial commit of final project
+ .gitignore                                         |     7 [32m+[m
+ Helka_Capstone_Psychometric_Modeling.Rproj         |    13 [32m+[m
+ _quarto.yml                                        |    22 [32m+[m
+ about.qmd                                          |     9 [32m+[m
+ data/clean/shed_master_clean.csv                   | 12935 [32m+++++++++++++++++++[m
+ data/clean/shed_master_clean.rds                   |   Bin [31m0[m -> [32m414710[m bytes
+ docs/about.html                                    |   593 [32m+[m
+ docs/index.html                                    | 11140 [32m++++++++++++++++[m
+ .../figure-html/Bar chart of wb counts-1.png       |   Bin [31m0[m -> [32m26378[m bytes
+ .../figure-html/Bar chart of wb counts-2.png       |   Bin [31m0[m -> [32m24526[m bytes
+ .../figure-html/Bar chart of wb counts-3.png       |   Bin [31m0[m -> [32m24902[m bytes
+ .../figure-html/Bar chart of wb counts-4.png       |   Bin [31m0[m -> [32m24221[m bytes
+ .../figure-html/Bar chart of wb counts-5.png       |   Bin [31m0[m -> [32m24531[m bytes
+ .../index_files/figure-html/item-information-1.png |   Bin [31m0[m -> [32m24292[m bytes
+ docs/index_files/figure-html/parallel-1.png        |   Bin [31m0[m -> [32m20871[m bytes
+ .../figure-html/scale-information-1.png            |   Bin [31m0[m -> [32m13552[m bytes
+ .../figure-html/scale-information-2.png            |   Bin [31m0[m -> [32m12908[m bytes
+ docs/search.json                                   |    86 [32m+[m
+ ...tstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css |    12 [32m+[m
+ docs/site_libs/bootstrap/bootstrap-icons.css       |  2106 [32m+++[m
+ docs/site_libs/bootstrap/bootstrap-icons.woff      |   Bin [31m0[m -> [32m180288[m bytes
+ docs/site_libs/bootstrap/bootstrap.min.js          |     7 [32m+[m
+ docs/site_libs/clipboard/clipboard.min.js          |     7 [32m+[m
+ docs/site_libs/pagedtable-1.1/css/pagedtable.css   |   142 [32m+[m
+ docs/site_libs/pagedtable-1.1/js/pagedtable.js     |  1151 [32m++[m
+ docs/site_libs/quarto-html/anchor.min.js           |     9 [32m+[m
+ docs/site_libs/quarto-html/popper.min.js           |     6 [32m+[m
+ ...ghlighting-bf27225e3a48a9273f3daa8f8e829971.css |   236 [32m+[m
+ docs/site_libs/quarto-html/quarto.js               |   845 [32m++[m
+ docs/site_libs/quarto-html/tabsets/tabsets.js      |    95 [32m+[m
+ docs/site_libs/quarto-html/tippy.css               |     1 [32m+[m
+ docs/site_libs/quarto-html/tippy.umd.min.js        |     2 [32m+[m
+ docs/site_libs/quarto-nav/headroom.min.js          |     7 [32m+[m
+ docs/site_libs/quarto-nav/quarto-nav.js            |   328 [32m+[m
+ docs/site_libs/quarto-search/autocomplete.umd.js   |     3 [32m+[m
+ docs/site_libs/quarto-search/fuse.min.js           |     9 [32m+[m
+ docs/site_libs/quarto-search/quarto-search.js      |  1457 [32m+++[m
+ docs/styles.css                                    |     1 [32m+[m
+ index.qmd                                          |  1726 [32m+++[m
+ index_cache/html/__packages                        |    17 [32m+[m
+ ...variance_2c48ab1e6197bc96063bd8b91148098e.RData |   Bin [31m0[m -> [32m1017804[m bytes
+ ...amic-fit_d853440732d810058981828f8f9232ff.RData |   Bin [31m0[m -> [32m2769[m bytes
+ ...ynamic-fit_d853440732d810058981828f8f9232ff.rdb |   Bin [31m0[m -> [32m497122141[m bytes
+ ...ynamic-fit_d853440732d810058981828f8f9232ff.rdx |   Bin [31m0[m -> [32m157[m bytes
+ .../fit-1d_61b085bd1364c799237fe71b06915e85.RData  |   Bin [31m0[m -> [32m148384[m bytes
+ .../itemfit_2638f5d75adab2090a4a8c2d1440d4fd.RData |   Bin [31m0[m -> [32m3073[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.RData  |   Bin [31m0[m -> [32m2795[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.rdb    |   Bin [31m0[m -> [32m239[m bytes
+ .../m2-fit_009db480e09915762f371425b5f634af.rdx    |   Bin [31m0[m -> [32m145[m bytes
+ .../html/q3_05e31ed95a0cb49cd2e0bbcf6c1d7c47.RData |   Bin [31m0[m -> [32m3233[m bytes
+ .../figure-html/Bar chart of wb counts-1.png       |   Bin [31m0[m -> [32m26378[m bytes
+ .../figure-html/Bar chart of wb counts-2.png       |   Bin [31m0[m -> [32m24526[m bytes
+ .../figure-html/Bar chart of wb counts-3.png       |   Bin [31m0[m -> [32m24902[m bytes
+ .../figure-html/Bar chart of wb counts-4.png       |   Bin [31m0[m -> [32m24221[m bytes
+ .../figure-html/Bar chart of wb counts-5.png       |   Bin [31m0[m -> [32m24531[m bytes
+ index_files/figure-html/item-information-1.png     |   Bin [31m0[m -> [32m24292[m bytes
+ index_files/figure-html/parallel-1.png             |   Bin [31m0[m -> [32m20871[m bytes
+ index_files/figure-html/scale-information-1.png    |   Bin [31m0[m -> [32m13552[m bytes
+ index_files/figure-html/scale-information-2.png    |   Bin [31m0[m -> [32m12908[m bytes
+ public2025.csv                                     | 12935 [32m+++++++++++++++++++[m
+ styles.css                                         |     1 [32m+[m
+ 61 files changed, 45908 insertions(+)
