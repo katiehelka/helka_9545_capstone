@@ -645,14 +645,14 @@ window.Quarto = {
 </section>
 <section id="what-should-happen" class="level3">
 <h3 class="anchored" data-anchor-id="what-should-happen">What should happen:</h3>
-<p>If the scale works as designed, it should perform consistently across demographics other than age (CFPB, 2015) and load onto one factor. Therefore, this is what I expect to happen, however if it does not then this analysis will demonstrate that new financial well-being measures should be designed and tested.</p>
+<p>If the scale works as designed, it should perform consistently across demographics other than age (CFPB, 2015) and load onto one factor. I therefore expect the scale to perform consistently and load onto one factor. If it does not, this may suggest that the financial well-being measure requires further development and testing.</p>
 </section>
 </section>
 <section id="methods" class="level1">
 <h1>Methods</h1>
 <section id="overview-of-the-data-set" class="level3">
 <h3 class="anchored" data-anchor-id="overview-of-the-data-set">Overview of the Data Set</h3>
-<p>The data set (<code>public2025</code>) comes from the Board of Governors of the Financial Reserve of the United States. It is a publicly available data set that includes data from the Board’s 13th annual Survey of Household Economics and Decisionmaking. The survey was conducted in October 2025 and the data set was made publicly available in May 2026. The survey examines the financial lives of 12934 U.S. adults and their families to assess financial well-being, employment, care work, income, expenses, economic hardships, savings, banking, credit, and housing. The dataset contains 12934 participants and 107 variables. (Board of Governors of the Financial Reserve System, 2026)</p>
+<p>The data set (<code>public2025</code>) comes from the Board of Governors of the Federal Reserve of the United States. It is a publicly available data set that includes data from the Board’s 13th annual Survey of Household Economics and Decisionmaking. The survey was conducted in October 2025 and the data set was made publicly available in May 2026. The survey examines the financial lives of 12934 U.S. adults and their families to assess financial well-being, employment, care work, income, expenses, economic hardships, savings, banking, credit, and housing. The dataset contains 12934 participants and 107 variables. (Board of Governors of the Federal Reserve System, 2026)</p>
 </section>
 <section id="data-preparation" class="level3">
 <h3 class="anchored" data-anchor-id="data-preparation">Data Preparation</h3>
@@ -660,7 +660,7 @@ window.Quarto = {
 <p>Likert-type and banded items (e.g., credit approval confidence) were converted to ordered factors with explicit level ordering to preserve their ordinal structure for modeling. Nominal demographic variables (e.g.&nbsp;gender) were converted to unordered factors. Risk tolerance, originally a free-text/labeled 0–10 scale, was numerically extracted via regular expression to recover its underlying continuous scale.</p>
 <section id="variable-selection" class="level4">
 <h4 class="anchored" data-anchor-id="variable-selection">Variable Selection</h4>
-<p>The specific variables that will be used in this analysis were then specifically selected to create a smaller data set for the purpose of this analysis.</p>
+<p>The variables used in this analysis were selected to create a smaller data set for the purpose of this analysis.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -5531,8 +5531,8 @@ R-Square:
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The one-factor model demonstrated strong overall fit according to the approximate and comparative fit indices, including a robust Comparative Fit Index (CFI = 0.998), robust Tucker-Lewis Index (TLI = 0.996), robust Root Mean Square Error of Approximation (RMSEA = 0.035, 90% CI [0.029, 0.040]), and Standardized Root Mean Square Residual (SRMR = 0.008). Furthermore, the scaled chi-square test was statistically significant, χ²(5) = 118.27$, <em>p</em> &lt; .001), although this statistic is sensitive to large sample sizes and the SHED dataset does have a large sample (n = 12934).</p>
-<p>Additionally, all five indicators demonstrated substantial standardized factor loadings. Specifically, wb_1 (0.897), wb_2 (0.793), and wb_3 (0.896) loaded positively onto the latent well-being factor. Similarly, wb_5 (0.765) demonstrated a substantial positive loading. In contrast, wb_4 demonstrated a negative loading (-0.686), reflecting it is a reverse coded item, as shown in the coding scheme by the CFPB (2015). The direction is also consistent with the positively worded content of wb_4 compared with the negatively worded content of the other four items, alongside the current response-category ordering.</p>
+<p>The one-factor model demonstrated strong overall fit according to the approximate and comparative fit indices, including a robust Comparative Fit Index (CFI = 0.998), robust Tucker-Lewis Index (TLI = 0.996), robust Root Mean Square Error of Approximation (RMSEA = 0.035, 90% CI [0.029, 0.040]), and Standardized Root Mean Square Residual (SRMR = 0.008). Furthermore, the scaled chi-square test was statistically significant, χ²(5) = 118.27, <em>p</em> &lt; .001), although this statistic is sensitive to large sample sizes and the SHED dataset does have a large sample (n = 12934).</p>
+<p>Additionally, all five indicators demonstrated substantial standardized factor loadings. Specifically, wb_1 (0.897), wb_2 (0.793), and wb_3 (0.896) loaded positively onto the latent well-being factor. Similarly, wb_5 (0.765) demonstrated a substantial positive loading. In contrast, wb_4 demonstrated a negative loading (-0.686), reflecting its positively worded content and opposite response-category ordering relative to the other four items. The item will be reverse-coded before the IRT analysis so that higher values consistently represented greater financial well-being.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -6115,7 +6115,7 @@ R-Square:
 </section>
 <section id="extract-dynamic-fit-results" class="level3">
 <h3 class="anchored" data-anchor-id="extract-dynamic-fit-results">Extract Dynamic Fit Results</h3>
-<p>The <code>DDDFI</code> object contains both the observed fit of the model and model-specific cutoffs generated through simulation. Therefore,the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval will be extracted.</p>
+<p>The <code>DDDFI</code> object contains both the observed fit of the model and model-specific cutoffs generated through simulation. Therefore, the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval will be extracted.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -7349,7 +7349,7 @@ R-Square:
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(wb_1<span class="sc">:</span>wb_5) <span class="sc">|&gt;</span></span>
 <span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">as.integer</span>(.x)))</span>
 <span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="co"># creating items to test unidimensiality </span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="co"># creating items to test unidimensionality </span></span>
 <span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(</span>
 <span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  irt_items <span class="sc">|&gt;</span></span>
@@ -7966,7 +7966,7 @@ R-Square:
 </div>
 </div>
 </div>
-<p>For the one factor financial well-being model, C2 was 60.0 on 5 df, <em>p</em> &lt; .001, with RMSEA = 0.029 and CFI = 0.999.</p>
+<p>For the one-factor financial well-being model, C2 was 60.0 on 5 df, <em>p</em> &lt; .001, with RMSEA = 0.029 and CFI = 0.999.</p>
 </section>
 <section id="item-parameters" class="level3">
 <h3 class="anchored" data-anchor-id="item-parameters">Item parameters</h3>
@@ -9904,9 +9904,7 @@ wb_5 -0.216 -0.193 -0.236 -0.082  1.000</code></pre>
 </div>
 </div>
 </div>
-<p>Metric invariance was rejected, <span class="math inline">\(\Delta\chi^2(24) =
-108.49\)</span>, <em>p</em> &lt; .001. Scalar invariance was rejected, <span class="math inline">\(\Delta\chi^2(114) =
-505.01\)</span>, <em>p</em> &lt; .001. These findings suggest that the scale does not demonstrate full measurement invariance across the seven available age groups.</p>
+<p>Metric invariance was rejected, <span class="math inline">\(\Delta\chi^2(24) =108.49\)</span>, <em>p</em> &lt; .001. Scalar invariance was rejected, <span class="math inline">\(\Delta\chi^2(114) =505.01\)</span>, <em>p</em> &lt; .001. These findings suggest that the scale does not demonstrate full measurement invariance across the seven available age groups.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -10619,7 +10617,7 @@ wb_5 -0.216 -0.193 -0.236 -0.082  1.000</code></pre>
 </details>
 </div>
 <p>Differential item functioning (DIF) was examined across the seven age groups. The omnibus DIF tests identified 5 of the five items (wb_1, wb_2, wb_3, wb_4, wb_5) as showing evidence of DIF after adjusting for multiple comparisons. Discrimination DIF was identified for 5 items, while threshold DIF was identified for 5 items. These findings suggest that both the relationship between individual items and underlying financial well-being, as well as the response-category thresholds, vary across age groups.</p>
-<p>Overall, all five items demonstrated evidence of DIF but, the initial screening did not identify any clearly invariant items that could serve as anchor items for subsequent analyses. Therefore, the results suggest that age-related differences in item functioning may be present throughout the abbreviated scale. However, without establishing a set of invariant anchor items, it is difficult to determine the extent to which these differences reflect specific item-level effects on a common latent scale.</p>
+<p>Overall, all five items demonstrated evidence of DIF but the initial screening did not identify any clearly invariant items that could serve as anchor items for subsequent analyses. Therefore, the results suggest that age-related differences in item functioning may be present throughout the abbreviated scale. However, without establishing a set of invariant anchor items, it is difficult to determine the extent to which these differences reflect specific item-level effects on a common latent scale.</p>
 </section>
 </section>
 <section id="general-discussion" class="level1">
@@ -10641,7 +10639,7 @@ wb_5 -0.216 -0.193 -0.236 -0.082  1.000</code></pre>
 <section id="references" class="level1">
 <h1>References</h1>
 <p>Consumer Financial Protection Bureau. (2015). Measuring financial well-being: A guide to using the CFPB Financial Well-Being Scale. https://www.consumerfinance.gov/data-research/research-reports/financial-well-being-scale/</p>
-<p>Board of Governors of the Financial Reserve System. (2026). Survey of Household Economics and Decisionmaking [Data set]. https://doi.org/10.17016/datasets.002</p>
+<p>Board of Governors of the Federal Reserve System. (2026). Survey of Household Economics and Decisionmaking [Data set]. https://doi.org/10.17016/datasets.002</p>
 </section>
 <section id="r-reference" class="level1">
 <h1>R Reference</h1>

@@ -394,13 +394,13 @@ Therefore, the variables of interest for this analysis are the five financial we
 
 ### What should happen:
 
-If the scale works as designed, it should perform consistently across demographics other than age (CFPB, 2015) and load onto one factor. Therefore, this is what I expect to happen, however if it does not then this analysis will demonstrate that new financial well-being measures should be designed and tested. 
+If the scale works as designed, it should perform consistently across demographics other than age (CFPB, 2015) and load onto one factor. I therefore expect the scale to perform consistently and load onto one factor. If it does not, this may suggest that the financial well-being measure requires further development and testing.
 
 # Methods
 
 ### Overview of the Data Set
 
-The data set (`public2025`) comes from the Board of Governors of the Financial Reserve of the United States. It is a publicly available data set that includes data from the Board's 13th annual Survey of Household Economics and Decisionmaking. The survey was conducted in October 2025 and the data set was made publicly available in May 2026. The survey examines the financial lives of `r n` U.S. adults and their families to assess financial well-being, employment, care work, income, expenses, economic hardships, savings, banking, credit, and housing. The dataset contains `r nrow(shed_clean)` participants and `r ncol(shed_clean)` variables. (Board of Governors of the Financial Reserve System, 2026)
+The data set (`public2025`) comes from the Board of Governors of the Federal Reserve of the United States. It is a publicly available data set that includes data from the Board's 13th annual Survey of Household Economics and Decisionmaking. The survey was conducted in October 2025 and the data set was made publicly available in May 2026. The survey examines the financial lives of `r n` U.S. adults and their families to assess financial well-being, employment, care work, income, expenses, economic hardships, savings, banking, credit, and housing. The dataset contains `r nrow(shed_clean)` participants and `r ncol(shed_clean)` variables. (Board of Governors of the Federal Reserve System, 2026)
 
 ### Data Preparation
 
@@ -410,7 +410,7 @@ Likert-type and banded items (e.g., credit approval confidence) were converted t
 
 #### Variable Selection
 
-The specific variables that will be used in this analysis were then specifically selected to create a smaller data set for the purpose of this analysis.
+The variables used in this analysis were selected to create a smaller data set for the purpose of this analysis.
 
 ```{r}
 #| label: packages for CFA
@@ -481,8 +481,8 @@ Secondly, as can be seen in the above missingness tables, there are no missing v
 
 ### Estimator Selection
 
-The financial well-being variables are all ordered categorical variables, with five response categories. Therefore, I will use weighted least seqaures mean and variance adjusted (WLSMV) in my CFA model to estimate the values. WLSMV is designed for ordinal categorical indicators and accounts for the variables measurement structure. Thus, it is the best estimator as it will not treat the variables as continuous. The model was then specified as a single-factor model, with all five indicators loading onto one latent financial well-being factor. The latent factor variance was fixed to one using the std.lv = TRUE argument to establish the scale of the latent variable. 
- 
+The financial well-being variables are all ordered categorical variables, with five response categories. Therefore, I will use weighted least seqaures mean and variance adjusted (WLSMV) in my CFA model to estimate the values. WLSMV is designed for ordinal categorical indicators and accounts for the variables measurement structure. Thus, it is the best estimator as it will not treat the variables as continuous. The model was then specified as a single-factor model, with all five indicators loading onto one latent financial well-being factor. The latent factor variance was fixed to one using the std.lv = TRUE argument to establish the scale of the latent variable.
+
 ### Distribution of Answers:
 
 ```{r}
@@ -613,10 +613,10 @@ Next, item response theory (IRT) analyses were conducted using a graded response
 
 Finally, age-group measurement invariance and differential item functioning (DIF) were examined using multiple-group GRMs. The seven available age categories were retained as separate groups. Configural, metric, and scalar models were compared using likelihood-ratio tests to evaluate whether item discrimination and threshold parameters could be constrained to equality across age groups. DIF analyses were then conducted to investigate whether individual items demonstrated differences in discrimination and threshold-related parameters across groups. Holm adjustments were applied to the DIF tests to account for multiple comparisons. These analyses examined whether the items functioned consistently across age groups, beyond potential differences in respondents' underlying levels of financial well-being.
 
-
 # Results
 
 ## CFA Analysis
+
 ### Fitting the CFA Model
 
 ```{r}
@@ -650,7 +650,9 @@ summary(
   rsquare = TRUE
 )
 ```
+
 ### CFA Loadings
+
 ```{r}
 #| label: loadings
 
@@ -734,9 +736,9 @@ parameters <- parameterEstimates(
 )
 ```
 
-The one-factor model demonstrated strong overall fit according to the approximate and comparative fit indices, including a robust Comparative Fit Index (CFI = `r sprintf("%.3f", cfi)`), robust Tucker-Lewis Index (TLI = `r sprintf("%.3f", tli)`), robust Root Mean Square Error of Approximation (RMSEA = `r sprintf("%.3f", rmsea)`, 90% CI [`r sprintf("%.3f", rmsea.lower)`, `r sprintf("%.3f", rmsea.upper)`]), and Standardized Root Mean Square Residual (SRMR = `r sprintf("%.3f", srmr)`). Furthermore, the scaled chi-square test was statistically significant, χ²(`r round(df, 0)`) = `r round(chisq, 2)`$, *p* `r ifelse(pvalue < .001, "< .001", paste0("= ", sprintf("%.3f", pvalue)))`), although this statistic is sensitive to large sample sizes and the SHED dataset does have a large sample (n = `r nrow(dat)`).
+The one-factor model demonstrated strong overall fit according to the approximate and comparative fit indices, including a robust Comparative Fit Index (CFI = `r sprintf("%.3f", cfi)`), robust Tucker-Lewis Index (TLI = `r sprintf("%.3f", tli)`), robust Root Mean Square Error of Approximation (RMSEA = `r sprintf("%.3f", rmsea)`, 90% CI \[`r sprintf("%.3f", rmsea.lower)`, `r sprintf("%.3f", rmsea.upper)`\]), and Standardized Root Mean Square Residual (SRMR = `r sprintf("%.3f", srmr)`). Furthermore, the scaled chi-square test was statistically significant, χ²(`r round(df, 0)`) = `r round(chisq, 2)`, *p* `r ifelse(pvalue < .001, "< .001", paste0("= ", sprintf("%.3f", pvalue)))`), although this statistic is sensitive to large sample sizes and the SHED dataset does have a large sample (n = `r nrow(dat)`).
 
-Additionally, all five indicators demonstrated substantial standardized factor loadings. Specifically, wb_1 (`r round(loadings$est.std[1], 3)`), wb_2 (`r round(loadings$est.std[2], 3)`), and wb_3 (`r round(loadings$est.std[3], 3)`) loaded positively onto the latent well-being factor. Similarly, wb_5 (`r round(loadings$est.std[5], 3)`) demonstrated a substantial positive loading. In contrast, wb_4 demonstrated a negative loading (`r round(loadings$est.std[4], 3)`), reflecting it is a reverse coded item, as shown in the coding scheme by the CFPB (2015). The direction is also consistent with the positively worded content of wb_4 compared with the negatively worded content of the other four items, alongside the current response-category ordering.
+Additionally, all five indicators demonstrated substantial standardized factor loadings. Specifically, wb_1 (`r round(loadings$est.std[1], 3)`), wb_2 (`r round(loadings$est.std[2], 3)`), and wb_3 (`r round(loadings$est.std[3], 3)`) loaded positively onto the latent well-being factor. Similarly, wb_5 (`r round(loadings$est.std[5], 3)`) demonstrated a substantial positive loading. In contrast, wb_4 demonstrated a negative loading (`r round(loadings$est.std[4], 3)`), reflecting its positively worded content and opposite response-category ordering relative to the other four items. The item will be reverse-coded before the IRT analysis so that higher values consistently represented greater financial well-being.
 
 ```{r}
 #| label: parameter-table
@@ -802,13 +804,13 @@ item.parameters |>
   )
 ```
 
-The fully standardized factor loadings ranged from `r sprintf("%.2f", min(loadings$std_loading))` to `r sprintf("%.2f", max(loadings$std_loading))`. 
+The fully standardized factor loadings ranged from `r sprintf("%.2f", min(loadings$std_loading))` to `r sprintf("%.2f", max(loadings$std_loading))`.
 
-Across the five items, R² values ranged from approximately `r sprintf("%.2f", min(item.parameters$r2))` to `r sprintf("%.2f", max(item.parameters$r2))`, suggesting that the latent factor explained varying amounts of item-level variance. wb_4 had the lowest R² value of `r sprintf("%.2f", min(item.parameters$r2))`, and thus comparatively more unexplained variance. However, the results do not necessarily indicate that it should be removed.  
+Across the five items, R² values ranged from approximately `r sprintf("%.2f", min(item.parameters$r2))` to `r sprintf("%.2f", max(item.parameters$r2))`, suggesting that the latent factor explained varying amounts of item-level variance. wb_4 had the lowest R² value of `r sprintf("%.2f", min(item.parameters$r2))`, and thus comparatively more unexplained variance. However, the results do not necessarily indicate that it should be removed.
 
 ### Dynamic Fit Indices
 
-```{r} 
+```{r}
 #| label: dynamic-fit
 #| cache: true
 
@@ -816,11 +818,11 @@ wellbeing_ddfi <- DDDFI(wellbeing_fit)
 
 ```
 
-
 ### Extract Dynamic Fit Results
 
-The `DDDFI` object contains both the observed fit of the model and model-specific cutoffs generated through simulation. Therefore,the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval will be extracted. 
-```{r} 
+The `DDDFI` object contains both the observed fit of the model and model-specific cutoffs generated through simulation. Therefore, the observed CFI, RMSEA, and upper bound of the RMSEA 90% confidence interval will be extracted.
+
+```{r}
 #| label: extract-dddfi-fit
 
 dddfi.fit <- wellbeing_ddfi$fit
@@ -843,7 +845,7 @@ dddfi.rmsea.ci <- dddfi.fit$rmsea_ci_upper
 
 ```
 
-```{r} 
+```{r}
 #| label: extract-dddfi-cutoffs
 
 # Extract raw cutoff object
@@ -907,7 +909,7 @@ dddfi.cutoffs
 
 The resulting values provide model-specific benchmarks for different degrees of approximate model fit.
 
-```{r} 
+```{r}
 #| label: dddfi-cutoff-table
 
 dddfi.cutoffs |>
@@ -938,7 +940,7 @@ The corresponding **fair-fit** benchmarks were CFI = `r sprintf("%.3f", dddfi.cu
 
 ### Classify the Observed Model Fit
 
-```{r} 
+```{r}
 #| label: classify-dddfi
 
 classify_lower_better <- function(
@@ -974,7 +976,7 @@ classify_higher_better <- function(
 }
 ```
 
-```{r} 
+```{r}
 #| label: classify-observed-fit
 
 cfi.class <- classify_higher_better(
@@ -1006,7 +1008,7 @@ rmsea.ci.class <- classify_lower_better(
 
 The observed CFI was `r sprintf("%.3f", dddfi.cfi)`, corresponding to **`r cfi.class` fit** according to its model-specific dynamic benchmarks. The observed RMSEA was `r sprintf("%.3f", dddfi.rmsea)`, corresponding to **`r rmsea.class` fit**. Finally, the upper bound of the RMSEA 90% confidence interval was `r sprintf("%.3f", dddfi.rmsea.ci)`, corresponding to **`r rmsea.ci.class` fit**.
 
-```{r} 
+```{r}
 #| label: dddfi-results-table
 
 dddfi.results <- tibble(
@@ -1043,6 +1045,7 @@ dddfi.results |>
     subtitle = "Observed fit evaluated against model-specific DDDFI benchmarks"
   )
 ```
+
 ## CFA Discussion
 
 The CFA findings provide preliminary support for a single-factor representation of financial well-being in the SHED sample. However, CFA primarily evaluates the overall factor structure and relationships between items and the latent construct. The subsequent IRT analysis will provide a more detailed examination of individual item characteristics and how well the items measure financial well-being across different levels of the latent trait.
@@ -1064,7 +1067,7 @@ irt_items <- dat |>
   select(wb_1:wb_5) |>
   mutate(across(everything(), ~ as.integer(.x)))
 
-# creating items to test unidimensiality 
+# creating items to test unidimensionality 
 
 items <- as.data.frame(
   irt_items |>
@@ -1077,8 +1080,8 @@ items$wb_4 <- 6 - items$wb_4
 n_respondents <- nrow(items)
 n_incomplete <- sum(!complete.cases(items))
 
-```  
-  
+```
+
 ### Unidimensionality
 
 ```{r}
@@ -1188,7 +1191,7 @@ m2_table |>
   )
 ```
 
-For the one factor financial well-being model, C2 was `r sprintf("%.1f", m2_table$c2[1])` on `r sprintf("%.0f", m2_table$df[1])` df, *p* `r if (m2_table$p[1] < .001) "< .001" else paste("=", sprintf("%.3f", m2_table$p[1]))`, with RMSEA = `r sprintf("%.3f", m2_table$rmsea[1])` and CFI = `r sprintf("%.3f", m2_table$cfi[1])`.
+For the one-factor financial well-being model, C2 was `r sprintf("%.1f", m2_table$c2[1])` on `r sprintf("%.0f", m2_table$df[1])` df, *p* `r if (m2_table$p[1] < .001) "< .001" else paste("=", sprintf("%.3f", m2_table$p[1]))`, with RMSEA = `r sprintf("%.3f", m2_table$rmsea[1])` and CFI = `r sprintf("%.3f", m2_table$cfi[1])`.
 
 ### Item parameters
 
@@ -1234,6 +1237,7 @@ Discriminations ranged from `r sprintf("%.2f", min(item_parameters$a))` to `r sp
 set.seed(9545)
 item_fit_raw <- itemfit(mod_1d, na.rm = TRUE, QMC = TRUE)
 ```
+
 Although the overall model fit was strong, the item-level S-X² tests indicated statistically significant misfit for all five items (all p below .001). Given the large sample size, these results should be interpreted alongside the magnitude of the fit statistics rather than significance alone.
 
 ```{r}
@@ -1277,6 +1281,7 @@ item_fit |>
     title = "S-X2 item fit for the one-factor model"
   )
 ```
+
 `r if (is.na(n_item_misfit)) "S-X2 p-values are in the table." else paste0(n_item_misfit, " of ", nrow(item_fit), " items had an S-X2 p-value below .05.")`
 
 ```{r}
@@ -1363,8 +1368,7 @@ ggplot(scale_information, aes(x = theta, y = SE)) +
 
 ```
 
-The test information curve indicates that the scale provides the greatest measurement information across the middle range of financial well-being (approximately θ = -1 to 0.7), with information decreasing toward both ends of the latent trait. 
-The conditional standard error mirrors this result as it is lowest across the middle range and increases toward the tails, indicating that the scale measures financial well-being more precisely among respondents closer to the centre of the latent trait distribution than among those with very low or very high financial well-being.
+The test information curve indicates that the scale provides the greatest measurement information across the middle range of financial well-being (approximately θ = -1 to 0.7), with information decreasing toward both ends of the latent trait. The conditional standard error mirrors this result as it is lowest across the middle range and increases toward the tails, indicating that the scale measures financial well-being more precisely among respondents closer to the centre of the latent trait distribution than among those with very low or very high financial well-being.
 
 ```{r}
 #| label: item-information
@@ -1538,16 +1542,7 @@ invariance_table |>
   )
 ```
 
-Metric invariance was `r if (metric_p < .05) "rejected" else "retained"`,
-$\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[2])`) =
-`r sprintf("%.2f", invariance_table$delta_chisq[2])`$,
-*p* `r if (metric_p < .001) "< .001" else paste("=", sprintf("%.3f", metric_p))`.
-Scalar invariance was
-`r if (scalar_p < .05) "rejected" else "retained"`,
-$\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[3])`) =
-`r sprintf("%.2f", invariance_table$delta_chisq[3])`$,
-*p* `r if (scalar_p < .001) "< .001" else paste("=", sprintf("%.3f", scalar_p))`.
-These findings suggest that the scale does not demonstrate full measurement invariance across the seven available age groups.
+Metric invariance was `r if (metric_p < .05) "rejected" else "retained"`, $\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[2])`) =`r sprintf("%.2f", invariance_table$delta_chisq[2])`$, *p* `r if (metric_p < .001) "< .001" else paste("=", sprintf("%.3f", metric_p))`. Scalar invariance was `r if (scalar_p < .05) "rejected" else "retained"`, $\Delta\chi^2(`r sprintf("%.0f", invariance_table$delta_df[3])`) =`r sprintf("%.2f", invariance_table$delta_chisq[3])`$, *p* `r if (scalar_p < .001) "< .001" else paste("=", sprintf("%.3f", scalar_p))`. These findings suggest that the scale does not demonstrate full measurement invariance across the seven available age groups.
 
 ```{r}
 #| label: DIF omnibus, discrimination, and thresholds
@@ -1579,6 +1574,7 @@ age_dif_d <- DIF(
 )
 
 ```
+
 ```{r}
 #| label: Make DIF table
 
@@ -1654,7 +1650,6 @@ dif_item_names <- paste(overall_dif_items, collapse = ", ")
 
 ```
 
-
 Differential item functioning (DIF) was examined across the seven age groups. The omnibus DIF tests identified `r n_dif_items` of the five items (`r dif_item_names`) as showing evidence of DIF after adjusting for multiple comparisons. Discrimination DIF was identified for `r length(discrimination_dif_items)` items, while threshold DIF was identified for `r length(threshold_dif_items)` items. These findings suggest that both the relationship between individual items and underlying financial well-being, as well as the response-category thresholds, vary across age groups.
 
 ```{r}
@@ -1671,7 +1666,8 @@ age_configural_pars <- coef(
 lapply(age_configural_pars, function(x) x$items)
 
 ```
-Overall, all five items demonstrated evidence of DIF but, the initial screening did not identify any clearly invariant items that could serve as anchor items for subsequent analyses. Therefore, the results suggest that age-related differences in item functioning may be present throughout the abbreviated scale. However, without establishing a set of invariant anchor items, it is difficult to determine the extent to which these differences reflect specific item-level effects on a common latent scale.
+
+Overall, all five items demonstrated evidence of DIF but the initial screening did not identify any clearly invariant items that could serve as anchor items for subsequent analyses. Therefore, the results suggest that age-related differences in item functioning may be present throughout the abbreviated scale. However, without establishing a set of invariant anchor items, it is difficult to determine the extent to which these differences reflect specific item-level effects on a common latent scale.
 
 # General Discussion
 
@@ -1686,17 +1682,18 @@ Several limitations should be considered when interpreting these findings. First
 Despite these limitations, the findings highlight the importance of examining both the factor structure and item functioning of abbreviated measurement scales. Although the five-item CFPB scale demonstrated a coherent one-factor structure, the evidence of age-related DIF suggests that researchers should be cautious when comparing financial well-being scores across age groups. Future research could examine the scale using age categories that align more closely with the CFPB's original scoring approach and investigate whether the identified item differences meaningfully affect scale scores. This would help clarify whether the abbreviated scale can be used consistently across different age groups.
 
 # Conclusion
+
 Overall, the findings provide evidence that the abbreviated CFPB financial well-being scale does not demonstrate equivalent measurement properties across age groups. Both the measurement invariance comparisons and the DIF analyses indicated that item discrimination and response-category thresholds varied across the available age groups. These findings suggest that the scale may not function consistently across respondents of different ages, highlighting the importance of considering age-related measurement differences when assessing financial well-being. However, because the available SHED age categories do not align exactly with the CFPB's distinction between respondents aged 18–61 and those aged 62 and older, the findings cannot directly establish whether the CFPB's age-specific scoring recommendations adequately address these differences.
 
 # References
 
-Consumer Financial Protection Bureau. (2015). Measuring     financial well-being: A guide to using the CFPB Financial Well-Being Scale. https://www.consumerfinance.gov/data-research/research-reports/financial-well-being-scale/
+Consumer Financial Protection Bureau. (2015). Measuring financial well-being: A guide to using the CFPB Financial Well-Being Scale. https://www.consumerfinance.gov/data-research/research-reports/financial-well-being-scale/
 
-Board of Governors of the Financial Reserve System. (2026). Survey of Household Economics and Decisionmaking \[Data set\]. https://doi.org/10.17016/datasets.002
+Board of Governors of the Federal Reserve System. (2026). Survey of Household Economics and Decisionmaking \[Data set\]. https://doi.org/10.17016/datasets.002
 
 # R Reference
 
-R Core Team (2025). _R: A Language and Environment for  Statistical Computing_. R Foundation for Statistical        Computing, Vienna, Austria. R version 4.5.1 (2025-06-13 ucrt). <https://www.R-project.org/>.
+R Core Team (2025). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. R version 4.5.1 (2025-06-13 ucrt). <https://www.R-project.org/>.
 
 ```{r}
 #| label: session-info
@@ -1710,17 +1707,16 @@ Rosseel Y., Jorgensen T. D., De Wilde L. (2026). lavaan: Latent Variable Analysi
 
 Rosseel, Y. (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software, 48(2), 1-36. https://doi.org/10.18637/jss.v048.i02
 
-William Revelle (2026). _psych: Procedures for Psychological, Psychometric, and Personality Research_. Northwestern University, Evanston, Illinois. R package version 2.6.9, <https://CRAN.R-project.org/package=psych>.
+William Revelle (2026). *psych: Procedures for Psychological, Psychometric, and Personality Research*. Northwestern University, Evanston, Illinois. R package version 2.6.9, <https://CRAN.R-project.org/package=psych>.
 
 R. Philip Chalmers (2012). mirt: A Multidimensional Item Response Theory Package for the R Environment. Journal of Statistical Software, 48(6), 1-29. Version 1.48. doi:10.18637/jss.v048.i06
 
-Iannone R, Cheng J, Schloerke B, Haughton S, Hughes E, Lauer A, François R, Seo J, Brevoort K, Roy O (2026). _gt: Easily Create Presentation-Ready Display Tables_. doi:10.32614/CRAN.package.gt <https://doi.org/10.32614/CRAN.package.gt>, R package version 1.3.0, <https://CRAN.R-project.org/package=gt>.
-  
-Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” _Journal of Open Source Software_, *4*(43), 1686. doi:10.21105/joss.01686 <https://doi.org/10.21105/joss.01686>.
+Iannone R, Cheng J, Schloerke B, Haughton S, Hughes E, Lauer A, François R, Seo J, Brevoort K, Roy O (2026). *gt: Easily Create Presentation-Ready Display Tables*. doi:10.32614/CRAN.package.gt <https://doi.org/10.32614/CRAN.package.gt>, R package version 1.3.0, <https://CRAN.R-project.org/package=gt>.
 
-Firke S (2024). _janitor: Simple Tools for Examining and Cleaning Dirty Data_. doi:10.32614/CRAN.package.janitor <https://doi.org/10.32614/CRAN.package.janitor>, R package version 2.2.1, <https://CRAN.R-project.org/package=janitor>.
+Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” *Journal of Open Source Software*, *4*(43), 1686. doi:10.21105/joss.01686 <https://doi.org/10.21105/joss.01686>.
 
-G. Wolf M, McNeish D (2026). _dynamic: DFI Cutoffs for Latent Variable Models_. R package version 1.1.0, commit 90aa51f7cd34d7de936dc36ff99a7b8363ed10d7, <https://github.com/melissagwolf/dynamic>.
+Firke S (2024). *janitor: Simple Tools for Examining and Cleaning Dirty Data*. doi:10.32614/CRAN.package.janitor <https://doi.org/10.32614/CRAN.package.janitor>, R package version 2.2.1, <https://CRAN.R-project.org/package=janitor>.
 
-H. Wickham. ggplot2: Elegant Graphics for Data Analysis.
-Springer-Verlag New York, 2016.
+G. Wolf M, McNeish D (2026). *dynamic: DFI Cutoffs for Latent Variable Models*. R package version 1.1.0, commit 90aa51f7cd34d7de936dc36ff99a7b8363ed10d7, <https://github.com/melissagwolf/dynamic>.
+
+H. Wickham. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York, 2016.
